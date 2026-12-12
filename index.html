@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAKA Penjualan dan Distribusi</title>
+<meta name="claude:search" content="A clickable prototype, in Bahasa Indonesia, of a sales and distribution app for a building-materials distributor. Users switch between field sales, order desk, key accounts, credit and management workspaces to take orders, run shop visits, approve discounts and credit holds, and review margin. It looks like a business web app with a dark sidebar and white cards.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b4532a'/%3E%3Ctext x='16' y='22' font-size='17' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f4f0;--panel:#fff;--ink:#1f2328;--muted:#6b6f76;--line:#e4e0d8;
+  --brand:#b4532a;--brand-ink:#fff;--brand-soft:#f6e7df;
+  --green:#1f7a4a;--green-soft:#e3f3ea;--amber:#9a6400;--amber-soft:#fbf0d9;--red:#b3261e;--red-soft:#fbe4e2;--blue:#2457a6;--blue-soft:#e4ecf8;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue)}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{background:#23201c;color:#e9e4dc;padding:16px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{display:flex;gap:10px;align-items:center;padding:4px 8px 16px}
+.logo b{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--brand);color:#fff;font-size:18px}
+.logo div{font-weight:650;line-height:1.2}.logo small{display:block;font-weight:400;color:#a9a196;font-size:11.5px}
+nav button{display:flex;width:100%;text-align:left;gap:10px;align-items:center;border:0;background:none;color:#d8d1c6;padding:9px 10px;border-radius:8px;cursor:pointer}
+nav button:hover{background:#34302a}
+nav button.on{background:var(--brand);color:#fff}
+nav .sec{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8d857a;margin:16px 10px 6px}
+.cnt{margin-left:auto;background:#fff3;border-radius:20px;padding:0 7px;font-size:12px}
+.who{margin-top:18px;padding:10px;border-top:1px solid #3a352f}
+.who label{font-size:11.5px;color:#a9a196;display:block;margin-bottom:4px}
+.who select{width:100%;background:#34302a;border:1px solid #4a443c;color:#fff;border-radius:6px;padding:6px}
+.reset{margin-top:10px;width:100%;background:none;border:1px solid #4a443c;color:#bfb7ab;border-radius:6px;padding:6px;cursor:pointer;font-size:12.5px}
+main{padding:22px 28px 60px;min-width:0}
+header.top{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+header.top h1{font-size:22px;margin:0}
+header.top p{margin:2px 0 0;color:var(--muted)}
+header.top .sp{flex:1}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .sp{flex:1}
+.tile .k{color:var(--muted);font-size:12.5px}.tile .v{font-size:22px;font-weight:650;margin-top:2px}.tile .s{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:#faf8f5}
+tr.click{cursor:pointer}tr.click:hover td{background:#faf6f1}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-green{background:var(--green-soft);color:var(--green)}.p-amber{background:var(--amber-soft);color:var(--amber)}.p-red{background:var(--red-soft);color:var(--red)}.p-blue{background:var(--blue-soft);color:var(--blue)}.p-grey{background:#eceae6;color:#555}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:550}
+.btn:hover{border-color:#c9c2b6}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff}
+.btn.no{background:#fff;border-color:var(--red);color:var(--red)}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.f label{font-size:12.5px;color:var(--muted);font-weight:550}
+.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff}
+input.q{width:80px;border:1px solid var(--line);border-radius:6px;padding:5px 7px;text-align:right}
+.note{background:var(--blue-soft);color:#1b3f78;border-radius:8px;padding:10px 12px;font-size:13px}
+.warn{background:var(--amber-soft);color:#6f4900;border-radius:8px;padding:10px 12px;font-size:13px}
+.bad{background:var(--red-soft);color:#7d1a14;border-radius:8px;padding:10px 12px;font-size:13px}
+.good{background:var(--green-soft);color:#14532f;border-radius:8px;padding:10px 12px;font-size:13px}
+.steps{display:flex;gap:4px;margin-bottom:14px}
+.steps div{flex:1;height:6px;border-radius:4px;background:#e6e1d8}.steps div.on{background:var(--brand)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:8px 12px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;font-weight:550}
+.tabs button.on{color:var(--ink);border-color:var(--brand)}
+.phone{max-width:420px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 8px 30px #0001}
+.phone .bar{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+.list-item{border:1px solid var(--line);border-radius:9px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:center;cursor:pointer;background:#fff}
+.list-item:hover{border-color:#cfc6b8}
+.list-item .seq{width:26px;height:26px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:12px}
+.bar-h{height:9px;border-radius:5px;background:#eee8df;overflow:hidden}.bar-h i{display:block;height:100%;background:var(--brand)}
+.modal-bg{position:fixed;inset:0;background:#0006;display:grid;place-items:center;z-index:20;padding:20px}
+.modal{background:#fff;border-radius:12px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+.modal h3{margin:0 0 12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#23201c;color:#fff;padding:10px 16px;border-radius:9px;z-index:30;box-shadow:0 6px 20px #0003;max-width:90vw}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px}.kv div:nth-child(odd){color:var(--muted)}
+.mtop{margin-top:14px}
+.menu-btn{display:none}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  aside{position:fixed;left:0;top:0;z-index:15;width:250px;transform:translateX(-105%);transition:.2s}
+  aside.open{transform:none}
+  .menu-btn{display:inline-block}
+  main{padding:14px}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .tablewrap{overflow-x:auto}
+}
+/* landing page and role intro */
+body.land .app{grid-template-columns:1fr}
+body.land aside{display:none}
+body.land main{padding:0}
+.lp{max-width:1080px;margin:0 auto;padding:28px 24px 60px}
+.lp-top{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.lp-top b{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:var(--brand);color:#fff;font-size:20px}
+.lp-top div{font-weight:650;line-height:1.2}.lp-top small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.lp-top .sp{flex:1}
+.hero{background:#23201c;color:#f3eee6;border-radius:16px;padding:34px 34px 30px;margin-bottom:22px}
+.hero h1{font-size:30px;line-height:1.2;margin:0 0 10px;max-width:760px}
+.hero p{color:#cfc7bb;margin:0;max-width:720px;font-size:15px;line-height:1.55}
+.flowsteps{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.flowsteps div{display:flex;gap:8px;align-items:center;background:#34302a;border-radius:20px;padding:6px 14px 6px 6px;font-size:13px;color:#e9e4dc}
+.flowsteps div i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#4a443c;font-weight:700;font-size:12px}
+.flowsteps div.on{background:var(--brand);color:#fff}.flowsteps div.on i{background:#fff3}
+.layers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:26px}
+.layer{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.layer .no{font-size:11px;font-weight:700;color:var(--brand);letter-spacing:.05em}
+.layer .nm{font-weight:650;font-size:13.5px;margin:2px 0 4px}
+.layer .ds{font-size:12px;color:var(--muted);line-height:1.4}
+.layer.dim{opacity:.38}.layer.hit{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+.lp h2.sec{font-size:17px;margin:26px 0 4px}
+.lp p.secsub{color:var(--muted);margin:0 0 14px}
+.rgroup{margin-bottom:16px}
+.rgroup .gl{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px;font-weight:600}
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.rcard{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:6px;transition:.15s}
+.rcard:hover{border-color:var(--brand);transform:translateY(-1px);box-shadow:0 6px 18px #0000000d}
+.rcard .ic{font-size:22px}
+.rcard .rn{font-weight:650;font-size:15px}
+.rcard .pn{font-size:12.5px;color:var(--muted)}
+.rcard .tg{font-size:13px;line-height:1.45}
+.rcard .go{margin-top:auto;font-size:12.5px;color:var(--brand);font-weight:650}
+.lp-note{font-size:12.5px;color:var(--muted);margin-top:18px}
+.ri-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px}
+.ri-head .ic{font-size:40px;line-height:1}
+.ri-head h1{margin:0;font-size:26px}
+.ri-head p{margin:4px 0 0;color:var(--muted)}
+.proc{border-left:3px solid var(--brand);padding:8px 0 8px 14px;margin-bottom:12px}
+.proc .pt{font-weight:650;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.proc .pd{font-size:13.5px;color:#3d3832;margin-top:3px;line-height:1.5}
+.lchip{font-size:11px;font-weight:700;background:var(--brand-soft);color:var(--brand);border-radius:20px;padding:1px 8px}
+.star{font-size:11px;font-weight:700;background:var(--amber-soft);color:var(--amber);border-radius:20px;padding:1px 8px}
+.roe{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#faf8f5}
+.roe b{display:block;font-size:13.5px}.roe span{font-size:12.5px;color:var(--muted)}
+ol.how{margin:0;padding-left:20px}ol.how li{margin-bottom:7px;font-size:13.5px;line-height:1.45}
+.habit{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.habit:last-child{border:0}.habit i{font-style:normal;color:var(--green);font-weight:700}
+.menuchips{display:flex;gap:6px;flex-wrap:wrap}.menuchips span{background:#f1ede6;border-radius:20px;padding:3px 10px;font-size:12.5px}
+.enterbar{position:sticky;bottom:0;background:linear-gradient(#f6f4f000,#f6f4f0 35%);padding:22px 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn.big{padding:11px 20px;font-size:15px}
+.chg{margin-top:8px;width:100%;background:var(--brand);border:0;color:#fff;border-radius:6px;padding:7px;cursor:pointer;font-size:12.5px;font-weight:600}
+@media (max-width:900px){
+  .lp{padding:16px 14px 40px}.hero{padding:22px 20px}.hero h1{font-size:23px}
+  .layers{grid-template-columns:1fr 1fr}.ri-head .ic{font-size:30px}
+  .enterbar span{display:none}.enterbar .btn{width:100%}.lp-top small{display:none}
+}
+.growcard{border-color:#bfe3cc;background:#fbfefc}
+.growcard .goal{background:var(--green-soft);color:#14532f;border-radius:8px;padding:8px 10px;font-size:13.5px;margin-bottom:10px}
+.guard{background:#f1ede6;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.5}
+.growday{background:var(--green-soft);color:#14532f;border-radius:9px;padding:10px 12px;margin-bottom:12px}
+b.red{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="side"></aside>
+  <main id="main"></main>
+</div>
+<div id="modal"></div>
+<script>
+/* SAKA Sales and Distribution App: working prototype.
+   Demo data only. No cost data is held anywhere (rule A2).
+   Policy spines, authority matrix and prices are data, editable in the cockpit (rules A3, A5). */
+
+const PAYABLE_DAYS = 25;
+const ROE_PASS = 27, ROE_FLOOR = 14;
+const GREEN_UPLIFT = 1.03;
+const TODAY = new Date();
+const iso = d => d.toISOString().slice(0,10);
+const addDays = (n, d=TODAY) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+
+const ROLES = [
+  {id:'SP', name:'Wayan Sudarma', role:'Tenaga Penjual', ws:'field'},
+  {id:'BSM', name:'Ketut Ariana', role:'Manajer Penjualan Cabang', ws:'field'},
+  {id:'ADM', name:'Putu Lestari', role:'Admin Penjualan', ws:'desk'},
+  {id:'KAM', name:'Made Santika', role:'Manajer Key Account', ws:'kam'},
+  {id:'HOS', name:'Nyoman Wirawan', role:'Kepala Penjualan', ws:'kam'},
+  {id:'CD', name:'Agus Pratama', role:'Direktur Komersial', ws:'cockpit'},
+  {id:'FMC', name:'Dewi Anggraeni', role:'Manajer Keuangan (Kredit)', ws:'credit'},
+  {id:'FD', name:'Rina Kusuma', role:'Direktur Keuangan', ws:'cockpit'},
+  {id:'CEO', name:'Bagus Hartono', role:'CEO', ws:'cockpit'},
+];
+const MANAGERS = ['BSM','HOS','CD','FMC','FD','CEO','KAM'];
+
+function seed(){
+  const terms = [
+    {id:'CT1', segment:'Retail shop', tier:'A', channel:'Penjualan rute', priceBook:'PB-A', maxDisc:6, marginTarget:12, plan:'Rencana penuh', freq:'Mingguan', mustStock:40, termsDays:30, fill:97, deliveryDays:1, minDrop:5000000, service:'Tenaga penjual khusus', response:4, tech:'Saran', version:'v1', from:'2026-12-01'},
+    {id:'CT2', segment:'Retail shop', tier:'B', channel:'Penjualan rute', priceBook:'PB-B', maxDisc:4, marginTarget:12, plan:'Rencana tiga lini', freq:'Mingguan', mustStock:30, termsDays:30, fill:95, deliveryDays:2, minDrop:3000000, service:'Tenaga penjual khusus', response:8, tech:'Saran', version:'v1', from:'2026-12-01'},
+    {id:'CT3', segment:'Retail shop', tier:'C', channel:'Penjualan rute', priceBook:'PB-C', maxDisc:2, marginTarget:13, plan:'Standar rute', freq:'Dua mingguan', mustStock:20, termsDays:14, fill:92, deliveryDays:3, minDrop:2000000, service:'Desk', response:24, tech:'Tidak ada', version:'v1', from:'2026-12-01'},
+    {id:'CT4', segment:'Retail shop', tier:'D', channel:'Desk dan layanan mandiri', priceBook:'PB-C', maxDisc:0, marginTarget:14, plan:'Standar rute', freq:'Telepon saja', mustStock:10, termsDays:0, fill:90, deliveryDays:3, minDrop:1500000, service:'Desk WhatsApp', response:24, tech:'Tidak ada', version:'v1', from:'2026-12-01'},
+    {id:'CT5', segment:'Contractor', tier:'A', channel:'Key account', priceBook:'PB-A', maxDisc:5, marginTarget:10, plan:'Rencana penuh', freq:'Dua mingguan', mustStock:0, termsDays:45, fill:97, deliveryDays:2, minDrop:10000000, service:'Manajer key account', response:4, tech:'Kunjungan lokasi', version:'v1', from:'2026-12-01'},
+    {id:'CT6', segment:'Wholesaler', tier:'A', channel:'Key account', priceBook:'PB-W', maxDisc:3, marginTarget:8, plan:'Rencana penuh', freq:'Mingguan', mustStock:60, termsDays:30, fill:97, deliveryDays:1, minDrop:20000000, service:'Manajer key account', response:4, tech:'Saran', version:'v1', from:'2026-12-01'},
+  ];
+  const playbooks = [
+    {id:'PP-BALI', province:'Bali', role:'Pertahankan dan perdalam', rtm:'Penjualan rute sendiri + depo', stage:'Scale', gate:'Lini per toko +2; hari piutang ≤ 45', ceiling:0, zone:'Zone 1', stockBudget:9000000000, visitModel:'Rute mingguan', credit:'Standar', depot:'Denpasar', delivery:'Truk sendiri', nextReview:'2027-03-31'},
+    {id:'PP-NTB', province:'NTB', role:'Bangun', rtm:'Penjualan rute dari Mataram', stage:'Build', gate:'150 toko aktif; tunggakan < 8%', ceiling:1500000000, zone:'Zone 2', stockBudget:3500000000, visitModel:'Rute dua mingguan', credit:'Standar', depot:'Mataram', delivery:'Truk sendiri + 3PL', nextReview:'2027-03-31'},
+    {id:'PP-NTT', province:'NTT', role:'Rintis', rtm:'Grosir mitra + desk', stage:'Seed', gate:'Dua grosir mitra aktif 6 bulan', ceiling:600000000, zone:'Zone 3', stockBudget:1200000000, visitModel:'Bulanan + telepon', credit:'Ketat', depot:'Kupang', delivery:'Kapal laut + 3PL', nextReview:'2027-03-31'},
+    {id:'PP-KALTIM', province:'Kaltim', role:'Selektif', rtm:'Proyek saja', stage:'Seed', gate:'Akresi ≥ 27% per proyek', ceiling:800000000, zone:'Zone 3', stockBudget:0, visitModel:'Key account saja', credit:'Sangat ketat', depot:'Balikpapan (back-to-back)', delivery:'Langsung dari prinsipal', nextReview:'2027-03-31'},
+  ];
+  const skuPolicy = [
+    {id:'SP1', category:'Semen', cls:'AX', role:'Penarik trafik', flex:'Rendah', forecast:'Statistik', crossSell:'Rendah', location:'Semua depo', service:98, repl:'Min-max mingguan', handling:'Jaga kering; palet', tech:'Tidak ada', principal:'Semen Gresik', lead:7, version:'v1', from:'2026-12-01'},
+    {id:'SP2', category:'Cat', cls:'BY', role:'Pembangun margin', flex:'Sedang', forecast:'Statistik + promo', crossSell:'Tinggi', location:'Denpasar, Mataram', service:95, repl:'Dua mingguan', handling:'Gudang mudah terbakar', tech:'Saran', principal:'Avian', lead:14, version:'v1', from:'2026-12-01'},
+    {id:'SP3', category:'Baja atap', cls:'AY', role:'Lini proyek', flex:'Tinggi', forecast:'Pipeline', crossSell:'Sedang', location:'Denpasar', service:92, repl:'Back-to-back untuk proyek', handling:'Muatan panjang', tech:'Kunjungan lokasi', principal:'BlueScope', lead:21, version:'v1', from:'2026-12-01'},
+    {id:'SP4', category:'Keramik', cls:'BZ', role:'Pembangun margin', flex:'Sedang', forecast:'Penilaian', crossSell:'Tinggi', location:'Denpasar', service:90, repl:'Bulanan', handling:'Mudah pecah', tech:'Saran', principal:'Roman', lead:30, version:'v1', from:'2026-12-01'},
+    {id:'SP5', category:'Pipa', cls:'AX', role:'Penarik trafik', flex:'Rendah', forecast:'Statistik', crossSell:'Sedang', location:'Semua depo', service:97, repl:'Min-max mingguan', handling:'Muatan panjang', tech:'Tidak ada', principal:'Rucika', lead:10, version:'v1', from:'2026-12-01'},
+  ];
+  const products = [
+    {id:'P1', erp:'CMT-50', name:'Semen Portland 50 kg', category:'Semen', unit:'sak', list:{'PB-A':62000,'PB-B':63500,'PB-C':65000,'PB-W':60500}, floor:59000},
+    {id:'P2', erp:'CMT-40', name:'Semen Mortar Instan 40 kg', category:'Semen', unit:'sak', list:{'PB-A':78000,'PB-B':80000,'PB-C':82000,'PB-W':76000}, floor:72500},
+    {id:'P3', erp:'PNT-W25', name:'Cat Tembok Putih 25 kg', category:'Cat', unit:'pail', list:{'PB-A':545000,'PB-B':560000,'PB-C':575000,'PB-W':530000}, floor:488000},
+    {id:'P4', erp:'PNT-E5', name:'Cat Eksterior 5 L', category:'Cat', unit:'kaleng', list:{'PB-A':245000,'PB-B':252000,'PB-C':259000,'PB-W':238000}, floor:214000},
+    {id:'P5', erp:'RF-ZA4', name:'Atap Zincalume 0.35 mm × 4 m', category:'Baja atap', unit:'lembar', list:{'PB-A':168000,'PB-B':172000,'PB-C':176000,'PB-W':163000}, floor:152000},
+    {id:'P6', erp:'RF-C75', name:'Baja Ringan C75 6 m', category:'Baja atap', unit:'batang', list:{'PB-A':112000,'PB-B':115000,'PB-C':118000,'PB-W':109000}, floor:101000},
+    {id:'P7', erp:'TL-6060', name:'Keramik Lantai 60×60 (box)', category:'Keramik', unit:'box', list:{'PB-A':139000,'PB-B':143000,'PB-C':147000,'PB-W':135000}, floor:121000},
+    {id:'P8', erp:'PP-4D', name:'Pipa PVC 4" D 4 m', category:'Pipa', unit:'batang', list:{'PB-A':96000,'PB-B':98500,'PB-C':101000,'PB-W':93000}, floor:87000},
+    {id:'P9', erp:'PP-34AW', name:'Pipa PVC 3/4" AW 4 m', category:'Pipa', unit:'batang', list:{'PB-A':31000,'PB-B':32000,'PB-C':33000,'PB-W':30000}, floor:27800},
+  ];
+  const stock = {
+    Denpasar:{P1:4200,P2:900,P3:340,P4:520,P5:1800,P6:2400,P7:1100,P8:760,P9:3100},
+    Mataram:{P1:1600,P2:200,P3:90,P4:150,P5:300,P6:600,P7:0,P8:210,P9:900},
+    Kupang:{P1:700,P2:40,P3:12,P4:30,P5:0,P6:150,P7:0,P8:60,P9:400},
+    'Balikpapan (back-to-back)':{P1:0,P2:0,P3:0,P4:0,P5:0,P6:0,P7:0,P8:0,P9:0},
+  };
+  const routes = [
+    {id:'R-DPS1', name:'Denpasar Barat', owner:'SP', province:'Bali', visitDays:'Mon, Thu', deliveryDays:'Tue, Fri'},
+    {id:'R-LOM1', name:'Lombok Tengah', owner:'SP', province:'NTB', visitDays:'Wed', deliveryDays:'Thu'},
+  ];
+  const A = (o) => Object.assign({erp:'', overdue:0, oldestDays:0, exposure:0, status:'Open', score:70, step:'Standard', activity:'Active', lines3m:0, optIn:true, owner:'SP', routeId:'R-DPS1'}, o);
+  const accounts = [
+    A({id:'AC1', erp:'C-10021', name:'TB Sumber Rejeki', segment:'Retail shop', tier:'A', province:'Bali', city:'Denpasar', limit:250000000, exposure:142000000, overdue:0, oldestDays:0, lines3m:22, lastInvoice:iso(addDays(-4)), phone:'+62 812-3800-1101'}),
+    A({id:'AC2', erp:'C-10045', name:'UD Bangun Jaya', segment:'Retail shop', tier:'B', province:'Bali', city:'Denpasar', limit:120000000, exposure:104500000, overdue:6200000, oldestDays:12, lines3m:14, lastInvoice:iso(addDays(-9)), phone:'+62 813-3711-2290', status:'Watch'}),
+    A({id:'AC3', erp:'C-10077', name:'TB Karya Mandiri', segment:'Retail shop', tier:'B', province:'Bali', city:'Kuta', limit:90000000, exposure:38000000, overdue:0, oldestDays:0, lines3m:11, lastInvoice:iso(addDays(-6)), phone:'+62 819-1500-4410'}),
+    A({id:'AC4', erp:'C-10102', name:'TB Dewata Indah', segment:'Retail shop', tier:'C', province:'Bali', city:'Tabanan', limit:40000000, exposure:39500000, overdue:14800000, oldestDays:38, lines3m:6, lastInvoice:iso(addDays(-31)), phone:'+62 878-6100-7721', status:'Hold'}),
+    A({id:'AC5', erp:'C-20011', name:'TB Lombok Makmur', segment:'Retail shop', tier:'B', province:'NTB', city:'Praya', limit:75000000, exposure:21000000, overdue:0, oldestDays:0, lines3m:9, routeId:'R-LOM1', lastInvoice:iso(addDays(-12)), phone:'+62 817-5420-3300'}),
+    A({id:'AC6', erp:'C-30005', name:'CV Flores Sejahtera', segment:'Wholesaler', tier:'A', province:'NTT', city:'Maumere', limit:300000000, exposure:188000000, overdue:22000000, oldestDays:19, lines3m:31, routeId:'R-LOM1', owner:'KAM', lastInvoice:iso(addDays(-15)), phone:'+62 821-4700-1199', status:'Watch'}),
+    A({id:'AC7', erp:'C-40002', name:'PT Borneo Konstruksi', segment:'Contractor', tier:'A', province:'Kaltim', city:'Balikpapan', limit:500000000, exposure:120000000, overdue:0, oldestDays:0, lines3m:5, routeId:'', owner:'KAM', lastInvoice:iso(addDays(-40)), phone:'+62 811-5400-8800'}),
+    A({id:'AC8', erp:'C-10133', name:'TB Sinar Abadi', segment:'Retail shop', tier:'C', province:'Bali', city:'Gianyar', limit:35000000, exposure:0, overdue:0, oldestDays:0, lines3m:0, lastInvoice:iso(addDays(-140)), phone:'+62 857-3900-6612', activity:'Lapsed'}),
+  ];
+  const invoices = [];
+  let inv = 1;
+  for (const a of accounts){
+    if (!a.exposure) continue;
+    const n = 3; let rest = a.exposure - (a.overdue||0);
+    if (a.overdue){ invoices.push({id:'INV-'+(26000+inv++), acc:a.id, date:iso(addDays(-(a.oldestDays+30))), due:iso(addDays(-a.oldestDays)), amount:a.overdue, open:a.overdue, dispute:false}); }
+    for (let i=0;i<n;i++){ const amt = Math.round(rest/n/1000)*1000; invoices.push({id:'INV-'+(26000+inv++), acc:a.id, date:iso(addDays(-5-i*7)), due:iso(addDays(25-i*7)), amount:amt, open:amt, dispute:false}); }
+  }
+  const gaps = [
+    {id:'G1', acc:'AC1', prod:'P4', rank:1, band:'High', status:'Open'},
+    {id:'G2', acc:'AC1', prod:'P7', rank:2, band:'High', status:'Open'},
+    {id:'G3', acc:'AC1', prod:'P9', rank:3, band:'Medium', status:'Open'},
+    {id:'G4', acc:'AC2', prod:'P3', rank:1, band:'High', status:'Open'},
+    {id:'G5', acc:'AC2', prod:'P8', rank:2, band:'Medium', status:'Open'},
+    {id:'G6', acc:'AC3', prod:'P5', rank:1, band:'Medium', status:'Open'},
+    {id:'G7', acc:'AC3', prod:'P4', rank:2, band:'High', status:'Open'},
+    {id:'G8', acc:'AC4', prod:'P2', rank:1, band:'Medium', status:'Open'},
+    {id:'G9', acc:'AC5', prod:'P7', rank:1, band:'High', status:'Open'},
+  ];
+  const baskets = { AC1:{P1:200,P3:10,P8:40}, AC2:{P1:120,P6:60,P9:100}, AC3:{P1:80,P3:6}, AC4:{P1:50}, AC5:{P1:150,P9:80}, AC6:{P1:600,P6:300,P8:100}, AC7:{P5:400,P6:900}, AC8:{P1:30} };
+  const visits = [
+    {id:'V1', acc:'AC1', date:iso(TODAY), status:'Planned', seq:1},
+    {id:'V2', acc:'AC2', date:iso(TODAY), status:'Planned', seq:2},
+    {id:'V3', acc:'AC3', date:iso(TODAY), status:'Planned', seq:3},
+    {id:'V4', acc:'AC4', date:iso(TODAY), status:'Planned', seq:4},
+    {id:'V5', acc:'AC5', date:iso(addDays(1)), status:'Planned', seq:1},
+  ];
+  const rules = [
+    {id:'APR-01', decision:'Diskon melebihi batas, di atas harga dasar', unit:'Pct below band', first:'BSM', second:'', hours:8, expiry:'Escalate', escalateTo:'HOS', active:true, version:'v1'},
+    {id:'APR-02', decision:'Harga di bawah harga dasar, dengan rasio akresi', unit:'Pct below floor', first:'HOS', second:'CD', hours:8, expiry:'Reject', active:true, version:'v1'},
+    {id:'APR-03', decision:'Harga khusus proyek', unit:'Rp', first:'HOS', second:'CD', hours:48, expiry:'Reject', active:true, version:'v1'},
+    {id:'APR-04', decision:'Pelepasan tahanan kredit', unit:'Rp', first:'FMC', second:'', hours:2, expiry:'Escalate', escalateTo:'FD', active:true, version:'v1'},
+    {id:'APR-05', decision:'Limit kredit atau termin di atas standar', unit:'Rp', first:'FMC', second:'FD', hours:48, expiry:'Reject', active:true, version:'v1'},
+    {id:'APR-06', decision:'Pelanggan baru', unit:'Rp', first:'BSM', second:'FMC', hours:48, expiry:'Escalate', escalateTo:'HOS', active:true, version:'v1'},
+    {id:'APR-07', decision:'Retur/nota kredit di atas limit desk', unit:'Rp', first:'HOS', second:'FD', hours:48, expiry:'Escalate', escalateTo:'CEO', active:true, version:'v1'},
+    {id:'APR-08', decision:'Price book, data bank, rilis master data', unit:'Rp', first:'CD', second:'FD', hours:72, expiry:'Reject', active:true, version:'v1'},
+    {id:'APR-09', decision:'Perubahan tier atau segmen', unit:'Rp', first:'HOS', second:'', hours:48, expiry:'Reject', active:true, version:'v1'},
+    {id:'APR-10', decision:'Investasi provinsi atau gerbang tahap', unit:'Rp', first:'CD', second:'CEO', hours:2160, expiry:'Hold', active:true, version:'v1'},
+  ];
+  const opps = [
+    {id:'OP1', acc:'AC7', name:'Perumahan Grand Batakan, 240 units', type:'Housing', province:'Kaltim', stage:'Quoted', value:3200000000, dp:20, security:'Bank guarantee', terms:60, creditApproved:false, supplyStart:iso(addDays(30)), supplyEnd:iso(addDays(210)), accretion:null},
+    {id:'OP2', acc:'AC6', name:'Gudang Maumere, roofing', type:'Warehouse', province:'NTT', stage:'Specified', value:850000000, dp:30, security:'Post-dated giro', terms:45, creditApproved:false, supplyStart:iso(addDays(45)), supplyEnd:iso(addDays(120)), accretion:null},
+    {id:'OP3', acc:'AC1', name:'Villa Canggu cluster', type:'Villa', province:'Bali', stage:'Won', value:620000000, dp:30, security:'None', terms:30, creditApproved:true, supplyStart:iso(addDays(-20)), supplyEnd:iso(addDays(60)), accretion:31.2},
+  ];
+  const cases = [
+    {id:'CS-1041', acc:'AC6', type:'Dispute', category:'Short or wrong delivery', severity:'High', status:'Open', subject:'Kiriman Maumere kurang 40 sak dan 6 lembar rusak', invoice:null, opened:iso(addDays(-2)), rootCause:''},
+    {id:'CS-1042', acc:'AC3', type:'Enquiry', category:'Price or quote', severity:'Low', status:'Open', subject:'Harga keramik 60×60 untuk 80 box', opened:iso(TODAY), rootCause:''},
+  ];
+  // link the dispute to an invoice
+  const fi = invoices.find(i=>i.acc==='AC6'); if (fi){ cases[0].invoice = fi.id; fi.dispute = true; }
+  const conversations = [
+    {id:'WA1', acc:'AC2', from:'UD Bangun Jaya', msgs:[{me:false,t:'Pak, pesan seperti biasa ya. Tambah cat tembok putih 5 pail.'},{me:false,t:'Kirim Jumat bisa?'}], status:'Waiting'},
+    {id:'WA2', acc:'AC8', from:'TB Sinar Abadi', msgs:[{me:false,t:'Selamat siang, masih ada promo pipa?'}], status:'Waiting'},
+  ];
+  return {terms, playbooks, skuPolicy, products, stock, routes, accounts, invoices, gaps, baskets, visits, rules, opps, cases, conversations,
+    orders:[], approvals:[], collections:[], lostSales:[], leads:[], quotes:[], changeLog:[], erpSent:{}, seqOrder:1, seqApproval:1, seqReceipt:5001, seqCase:1043,
+    me:'SP'};
+}
+
+let S = load();
+function load(){ try { const s = JSON.parse(localStorage.getItem('saka-proto-v2')); if (s && s.accounts) return s; } catch(e){} const s = seed(); seedOrders(s); return s; }
+function save(){ try{ localStorage.setItem('saka-proto-v2', JSON.stringify(S)); }catch(e){} }
+function seedOrders(s){
+  // a few historical orders so the desk and cockpit have something to show
+  const mk = (acc, ch, lines, status, extra={}) => {
+    const a = s.accounts.find(x=>x.id===acc); const t = termsFor(a, s);
+    const o = {id:'ORD-'+String(s.seqOrder++).padStart(5,'0'), acc, channel:ch, status, created:new Date(addDays(-(extra.ago||1))).toISOString(), ownerCredit:a.owner, createdBy:'SP',
+      lines: Object.entries(lines).map(([p,q])=>{ const pr = s.products.find(x=>x.id===p); const list = pr.list[t.priceBook]; return {prod:p, qty:q, list, floor:pr.floor, disc:extra.disc||0, reason:extra.disc?'Bigger drop':'', expiry:'', net:Math.round(list*(1-(extra.disc||0)/100))}; }),
+      holds:[], promised:iso(addDays(t.deliveryDays-(extra.ago||1))), erpNo: ['Sent','Delivered','Invoiced'].includes(status)?'SO-77'+(100+s.seqOrder):'', log:[] };
+    s.orders.push(o); return o;
+  };
+  mk('AC1','Visit',{P1:220,P3:12,P8:40},'Invoiced',{ago:9});
+  mk('AC3','WhatsApp',{P1:80,P4:6},'Delivered',{ago:4});
+  mk('AC5','Phone',{P1:150,P9:80},'Sent',{ago:1, disc:2});
+  mk('AC6','Visit',{P1:600,P6:300},'Sent',{ago:2, disc:1});
+  for (const o of s.orders) if (o.erpNo) s.erpSent[o.id] = o.erpNo;
+}
+
+/* ---------- helpers ---------- */
+const $ = (sel, el=document) => el.querySelector(sel);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp = n => 'Rp ' + Math.round(n||0).toLocaleString('id-ID');
+const rpM = n => { n = n||0; if (Math.abs(n) >= 1e9) return 'Rp ' + (n/1e9).toLocaleString('id-ID',{maximumFractionDigits:2}) + ' M'; if (Math.abs(n) >= 1e6) return 'Rp ' + (n/1e6).toLocaleString('id-ID',{maximumFractionDigits:1}) + ' jt'; return rp(n); };
+const pct = (n,d=1) => (n==null||isNaN(n)) ? '–' : n.toFixed(d) + '%';
+const acc = id => S.accounts.find(a=>a.id===id);
+const prod = id => S.products.find(p=>p.id===id);
+const user = id => ROLES.find(r=>r.id===id);
+const me = () => user(S.me);
+const isMgr = () => MANAGERS.includes(S.me);
+const fmtDate = d => d ? new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}) : '–';
+const fmtDT = d => d ? new Date(d).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '–';
+function termsFor(a, s=S){ return s.terms.find(t=>t.segment===a.segment && t.tier===a.tier) || s.terms[2]; }
+function playbookFor(a){ return S.playbooks.find(p=>p.province===a.province); }
+function orderTotal(o){ return o.lines.reduce((s,l)=>s + l.net*l.qty, 0); }
+function openOrderValue(accId){ return S.orders.filter(o=>o.acc===accId && ['Submitted','On hold'].includes(o.status)).reduce((s,o)=>s+orderTotal(o),0); }
+function available(a){ return a.limit - a.exposure - openOrderValue(a.id); }
+function band(net, floor){ if (net >= floor*GREEN_UPLIFT) return 'Green'; if (net >= floor) return 'Amber'; return 'Red'; }
+const ID = {Draft:'Draf',Submitted:'Diajukan','On hold':'Ditahan',Released:'Dirilis',Sent:'Dikirim ke ERP',Delivered:'Sudah diterima',Invoiced:'Ditagih',Cancelled:'Dibatalkan',Open:'Lancar',Watch:'Diawasi',Hold:'Ditahan',Pending:'Menunggu',Approved:'Disetujui',Rejected:'Ditolak',Planned:'Direncanakan',Done:'Selesai',Missed:'Terlewat',Pass:'Lolos',Dilutive:'Dilutif',Reject:'Tolak',Active:'Aktif',Lapsed:'Tidak aktif',Lost:'Hilang',Offered:'Ditawarkan',Accepted:'Diterima',Converted:'Terkonversi',Green:'Hijau',Amber:'Kuning',Red:'Merah',Visit:'Kunjungan',Phone:'Telepon',Quote:'Penawaran',Counter:'Konter','Retail shop':'Toko ritel',Wholesaler:'Grosir',Contractor:'Kontraktor',Enquiry:'Pertanyaan',Complaint:'Keluhan',Return:'Retur',Dispute:'Sengketa',Conduct:'Perilaku',High:'Tinggi',Medium:'Sedang',Low:'Rendah',Recorded:'Tercatat',Cash:'Tunai','Virtual account':'Virtual account',Housing:'Perumahan',Warehouse:'Gudang',Villa:'Vila',Won:'Menang',Quoted:'Penawaran dikirim',Specified:'Terspesifikasi',Qualified:'Terkualifikasi','Price or quote':'Harga atau penawaran','Short or wrong delivery':'Kiriman kurang atau salah',Other:'Lainnya','Bank guarantee':'Bank garansi','Post-dated giro':'Giro mundur',None:'Tidak ada',Escalate:'Eskalasi',Weekly:'Mingguan','Bigger drop':'Drop lebih besar','Full truck':'Truk penuh','Faster payment':'Bayar lebih cepat','Added line':'Tambah lini',Project:'Proyek',Promotion:'Promosi',Clearance:'Cuci gudang'};
+const tr = v => ID[v] ?? v;
+const bandPill = b => `<span class="pill p-${b==='Green'?'green':b==='Amber'?'amber':'red'}">${tr(b)}</span>`;
+const statusPill = s => { const m = {Draft:'grey',Submitted:'blue','On hold':'amber',Released:'blue',Sent:'blue',Delivered:'green',Invoiced:'green',Cancelled:'grey',Open:'green',Watch:'amber',Hold:'red',Pending:'amber',Approved:'green',Rejected:'red',Planned:'blue',Done:'green',Missed:'red',Pass:'green',Dilutive:'amber',Reject:'red',Active:'green',Lapsed:'amber',Lost:'red'}; return `<span class="pill p-${m[s]||'grey'}">${esc(tr(s))}</span>`; };
+function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 3200); }
+function log(id, text){ S.changeLog.unshift({at:new Date().toISOString(), by:S.me, id, text}); if (S.changeLog.length>200) S.changeLog.pop(); }
+function modal(html){ $('#modal').innerHTML = `<div class="modal-bg" data-act="closeModal"><div class="modal">${html}</div></div>`; }
+function closeModal(){ $('#modal').innerHTML=''; }
+
+/* ---------- accretion ratio (APX-01) ---------- */
+const COST_TO_SERVE = {'Retail shop':{'Zone 1':4.5,'Zone 2':5.5,'Zone 3':7.0}, 'Wholesaler':{'Zone 1':2.0,'Zone 2':2.5,'Zone 3':3.5}, 'Contractor':{'Zone 1':3.0,'Zone 2':3.5,'Zone 3':4.5}};
+const POCKET_BY_BAND = {Green:13.5, Amber:10.0, Red:6.0};
+function accretion({sales, pocket, cts, loss, terms, stockDays}){
+  const profit = sales * (pocket - cts - loss)/100;
+  const capital = sales * (terms + stockDays - PAYABLE_DAYS) / 365;
+  const ratio = capital > 0 ? profit / capital * 100 : (profit>0 ? Infinity : -Infinity);
+  const result = ratio >= ROE_PASS ? 'Pass' : ratio >= ROE_FLOOR ? 'Dilutive' : 'Reject';
+  return {profit, capital, ratio, result};
+}
+
+/* ---------- approvals engine (FLW-05) ---------- */
+function requestApproval(type, ref, reason, extra={}){
+  const r = S.rules.find(x=>x.id===type && x.active);
+  const ap = {id:'AP-'+String(S.seqApproval++).padStart(4,'0'), type, ref, reason, requestedBy:S.me, at:new Date().toISOString(),
+    first:r.first, second:r.second, stage:1, status:'Pending', deadline:new Date(Date.now()+r.hours*3600e3).toISOString(), history:[], ...extra};
+  // block self-approval: if requester holds the first approver role, route straight to escalation role
+  if (ap.first === S.me){ ap.first = r.escalateTo || r.second || 'CEO'; ap.history.push({by:'system', act:'Persetujuan sendiri diblokir; dialihkan ke '+user(ap.first).role}); }
+  if (ap.second && ap.second===ap.first) ap.second = '';
+  S.approvals.unshift(ap); log(type, `Persetujuan ${ap.id} diminta: ${reason}`);
+  return ap;
+}
+function currentApprover(ap){ return ap.stage===1 ? ap.first : ap.second; }
+function decide(apId, ok, comment=''){
+  const ap = S.approvals.find(a=>a.id===apId);
+  if (ap.requestedBy === S.me){ toast('Tidak ada yang boleh menyetujui permintaannya sendiri.'); return; }
+  if (currentApprover(ap) !== S.me){ toast('Persetujuan ini menunggu ' + user(currentApprover(ap)).role + '.'); return; }
+  ap.history.push({by:S.me, act: ok?'Disetujui':'Ditolak', comment, at:new Date().toISOString()});
+  if (!ok){ ap.status = 'Rejected'; onApprovalDone(ap, false); }
+  else if (ap.stage===1 && ap.second){ ap.stage = 2; ap.deadline = new Date(Date.now()+ (S.rules.find(r=>r.id===ap.type).hours)*3600e3).toISOString(); }
+  else { ap.status = 'Approved'; onApprovalDone(ap, true); }
+  log(ap.type, `${ap.id} ${ok?'disetujui':'ditolak'} oleh ${me().role}`);
+  save(); render();
+  toast(`${ap.id} ${ok ? (ap.status==='Approved'?'disetujui':'disetujui, diteruskan ke '+user(ap.second).role) : 'ditolak'}.`);
+}
+function onApprovalDone(ap, ok){
+  if (ap.order){
+    const o = S.orders.find(x=>x.id===ap.order); if (!o) return;
+    if (!ok){ o.status = 'Cancelled'; o.log.push(`${ap.type} ditolak; order dibatalkan`); return; }
+    o.holds = o.holds.filter(h=>h.approval!==ap.id);
+    o.log.push(`${ap.type} disetujui (${ap.id})`); o.approvalId = ap.id;
+    if (!o.holds.length) releaseOrder(o);
+  }
+  if (ap.opp){
+    const op = S.opps.find(x=>x.id===ap.opp);
+    if (ap.type==='APR-05') op.creditApproved = ok;
+    if (ap.type==='APR-03') op.priceApproved = ok;
+  }
+  if (ap.acc && ap.newLimit && ok){ const a = acc(ap.acc); a.limit = ap.newLimit; log('APR-05', `Limit ${a.name} dinaikkan ke ${rpM(a.limit)}`); }
+  if (ap.lead){
+    const l = S.leads.find(x=>x.id===ap.lead);
+    if (ok) onboard(l); else l.status = 'Rejected';
+  }
+  if (ap.change){
+    const c = ap.change; if (!ok) return;
+    const tgt = S[c.coll].find(x=>x.id===c.id); Object.assign(tgt, c.values); tgt.version = 'v'+(parseInt((tgt.version||'v1').slice(1))+1); tgt.from = iso(TODAY);
+  }
+}
+
+/* ---------- order checks (FLW-03 / FLW-04) ---------- */
+function lineState(o, l){
+  const a = acc(o.acc); const t = termsFor(a);
+  const b = band(l.net, l.floor);
+  let need = null;
+  if (l.net < l.floor) need = 'APR-02';
+  else if (l.disc > t.maxDisc) need = 'APR-01';
+  return {band:b, need};
+}
+function submitOrder(o){
+  const a = acc(o.acc); const t = termsFor(a); const pb = playbookFor(a);
+  if (!a.erp){ toast('Wajib sebelum order pertama: kode ERP belum ada.'); return; }
+  for (const l of o.lines) if (l.disc>0 && (!l.reason || !l.expiry)) { toast('Setiap diskon wajib punya alasan dan tanggal berakhir.'); return; }
+  o.status = 'Submitted'; o.holds = []; o.log.push('Diajukan via '+tr(o.channel));
+  const total = orderTotal(o);
+  // (1) price
+  const reds = o.lines.filter(l=>lineState(o,l).need==='APR-02');
+  const ambers = o.lines.filter(l=>lineState(o,l).need==='APR-01');
+  if (reds.length){
+    const sales = reds.reduce((s,l)=>s+l.net*l.qty,0)*12;
+    const r = accretion({sales, pocket:POCKET_BY_BAND.Red, cts:COST_TO_SERVE[a.segment][pb.zone], loss:1, terms:t.termsDays, stockDays:0});
+    const ap = requestApproval('APR-02', o.id, `${reds.length} lini di bawah harga dasar pada ${o.id}, ${a.name}`, {order:o.id, accretion:r.ratio});
+    o.holds.push({reason:'Di bawah harga dasar', approval:ap.id});
+  } else if (ambers.length){
+    const ap = requestApproval('APR-01', o.id, `Diskon melebihi batas ${t.maxDisc}% pada ${ambers.length} lini, ${o.id}, ${a.name}`, {order:o.id});
+    o.holds.push({reason:'Diskon melebihi batas', approval:ap.id});
+  }
+  // (2) credit (INT-05 on-demand, simulated)
+  const avail = a.limit - a.exposure - (openOrderValue(a.id) - total);
+  const overdueRule = a.oldestDays > 30 || a.status === 'Hold';
+  if (o.payment==='Cash') o.log.push('Bayar tunai/QRIS saat kirim: tanpa memakai limit kredit');
+  else if (total > avail || overdueRule){
+    const why = overdueRule ? `tunggakan ${rp(a.overdue)} (${a.oldestDays} hari)` : `order ${rp(total)} melebihi kredit tersedia ${rp(avail)}`;
+    const ap = requestApproval('APR-04', o.id, `Tahanan kredit pada ${o.id}, ${a.name}: ${why}`, {order:o.id});
+    o.holds.push({reason: overdueRule ? 'Tunggakan' : 'Limit kredit', approval:ap.id});
+  }
+  // (3) stock (INT-04 on-demand, simulated)
+  const depot = pb.depot; const st = S.stock[depot] || {};
+  o.stockNotes = [];
+  for (const l of o.lines){
+    const have = st[l.prod] ?? 0;
+    if (have < l.qty){
+      const short = l.qty - have;
+      const alt = Object.entries(S.stock).find(([d,s])=>d!==depot && (s[l.prod]||0) >= short);
+      o.stockNotes.push(`${prod(l.prod).name}: ${have} di ${depot}, kurang ${short}` + (alt ? `; dipecah ${short} dari ${alt[0]} (+3 hari)` : '; back-order, penjualan hilang dicatat'));
+      if (!alt) S.lostSales.push({id:'LS-'+(S.lostSales.length+1), acc:a.id, prod:l.prod, qty:short, order:o.id, at:iso(TODAY)});
+    }
+  }
+  // (4) delivery: minimum drop and promised date
+  let days = t.deliveryDays + (o.stockNotes.some(n=>n.includes('dipecah')) ? 3 : 0);
+  if (new Date().getHours() >= 14) days += 1;
+  o.promised = iso(addDays(days));
+  if (total < t.minDrop) o.log.push(`Di bawah minimum drop ${rp(t.minDrop)}: digabung dengan pengiriman rute berikutnya`);
+  if (o.holds.length){ o.status = 'On hold'; o.log.push('Ditahan: '+o.holds.map(h=>h.reason).join(', ')); }
+  else releaseOrder(o);
+  save();
+}
+function releaseOrder(o){
+  o.status = 'Released'; o.log.push('Semua pemeriksaan lolos: dirilis');
+  // INT-06: idempotent send using the Salesforce-style Order Id as key
+  if (S.erpSent[o.id]){ o.log.push('INT-06: ERP sudah memiliki '+S.erpSent[o.id]+'; kiriman duplikat diabaikan'); }
+  else { const no = 'SO-77'+(200+Object.keys(S.erpSent).length); S.erpSent[o.id] = no; o.erpNo = no; o.sentAt = new Date().toISOString(); o.status = 'Sent'; o.log.push('INT-06: dikirim ke ERP, nomor order '+no); }
+  const a = acc(o.acc); if (a.optIn) o.log.push(`WhatsApp order_confirmed dikirim ke ${a.name}: ${o.erpNo}, janji kirim ${fmtDate(o.promised)}`);
+}
+function newOrder(accId, channel){
+  const a = acc(accId); const t = termsFor(a);
+  const basket = S.baskets[accId] || {};
+  const o = {id:'ORD-'+String(S.seqOrder++).padStart(5,'0'), acc:accId, channel, status:'Draft', created:new Date().toISOString(), createdBy:S.me, ownerCredit:a.owner,
+    lines: Object.entries(basket).map(([p,q]) => mkLine(p, q, t)), holds:[], log:['Draf dibuat dari keranjang biasa']};
+  S.orders.unshift(o); save(); return o;
+}
+function mkLine(p, q, t){ const pr = prod(p); const list = pr.list[t.priceBook]; return {prod:p, qty:q, list, floor:pr.floor, disc:0, reason:'', expiry:'', net:list}; }
+
+/* ---------- onboarding (FLW-07) ---------- */
+function onboard(l){
+  const id = 'AC'+(S.accounts.length+1);
+  const a = {id, erp:'C-1'+String(Math.floor(Math.random()*9000)+1000), name:l.name, segment:l.segment, tier:l.tier, province:l.province, city:l.city, limit:0, exposure:0, overdue:0, oldestDays:0, status:'Open', score:50, step:'COD', activity:'Active', lines3m:0, optIn:true, owner:'SP', routeId:l.route, lastInvoice:null, phone:l.phone};
+  S.accounts.push(a); l.status = 'Converted'; l.account = id;
+  S.visits.push({id:'V'+(S.visits.length+1), acc:id, date:iso(addDays(2)), status:'Planned', seq:9});
+  log('FLW-07', `${l.name} terdaftar: kode ERP ${a.erp} diterima (INT-01), tahap kredit COD, kunjungan pertama dijadwalkan, welcome_new_shop dikirim`);
+}
+
+/* ---------- nav ---------- */
+const VIEWS = [
+  {sec:'Aplikasi penjualan lapangan'},
+  {id:'today', label:'Hari ini', icon:'📍'},
+  {id:'shops', label:'Toko saya', icon:'🏪'},
+  {id:'scorecard', label:'Skor saya', icon:'🎯'},
+  {sec:'Desk order dan layanan'},
+  {id:'desk', label:'Buku order', icon:'🧾'},
+  {id:'whatsapp', label:'Kotak masuk WhatsApp', icon:'💬'},
+  {id:'cases', label:'Kasus', icon:'📂'},
+  {sec:'Key account dan proyek'},
+  {id:'projects', label:'Proyek', icon:'🏗️'},
+  {id:'calculator', label:'Kalkulator akresi', icon:'🧮'},
+  {sec:'Meja kerja kredit'},
+  {id:'credit', label:'Meja kerja kredit', icon:'💳'},
+  {sec:'Kokpit manajemen'},
+  {id:'cockpit', label:'Kokpit pertumbuhan', icon:'📈'},
+  {id:'approvals', label:'Persetujuan', icon:'✅'},
+  {id:'policy', label:'Pilar kebijakan', icon:'⚙️'},
+  {id:'about', label:'Tentang prototipe ini', icon:'ℹ️'},
+];
+let view = location.hash.slice(1).split('/')[0] || 'welcome';
+let param = location.hash.slice(1).split('/')[1] || '';
+window.addEventListener('hashchange', ()=>{ [view, param] = location.hash.slice(1).split('/'); view = view||'welcome'; param = param||''; render(); window.scrollTo(0,0); });
+function go(v, p=''){ location.hash = v + (p ? '/'+p : ''); }
+
+function renderSide(){
+  const pending = S.approvals.filter(a=>a.status==='Pending' && currentApprover(a)===S.me).length;
+  const waiting = S.conversations.filter(c=>c.status==='Waiting').length;
+  $('#side').innerHTML = `
+    <div class="logo"><b>S</b><div>SAKA<small>Penjualan dan Distribusi</small></div></div>
+    <nav>${VIEWS.map(v => v.sec ? `<div class="sec">${v.sec}</div>` :
+      `<button class="${view===v.id?'on':''}" data-go="${v.id}"><span>${v.icon}</span>${v.label}${v.id==='approvals'&&pending?`<span class="cnt">${pending}</span>`:''}${v.id==='whatsapp'&&waiting?`<span class="cnt">${waiting}</span>`:''}</button>`).join('')}</nav>
+    <div class="who"><label>Melihat sebagai (peran demo)</label>
+      <select id="roleSel">${ROLES.map(r=>`<option value="${r.id}" ${r.id===S.me?'selected':''}>${r.role}: ${r.name}</option>`).join('')}</select>
+      <button class="chg" data-go="welcome">Ganti peran dan lihat prosesnya</button>
+      <button class="reset" data-act="reset">Atur ulang data demo</button>
+    </div>`;
+  $('#roleSel').onchange = e => { S.me = e.target.value; save(); render(); toast('Sekarang melihat sebagai ' + me().role); };
+}
+
+function header(title, sub, right=''){ return `<header class="top"><button class="btn menu-btn" data-act="menu">☰</button><div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div><div class="sp"></div>${right}</header>`; }
+
+/* ---------- FIELD SALES ---------- */
+function vToday(){
+  const vs = S.visits.filter(v=>v.date===iso(TODAY)).sort((a,b)=>a.seq-b.seq);
+  const done = vs.filter(v=>v.status==='Done').length;
+  const myOrders = S.orders.filter(o=>o.createdBy===S.me && o.created.slice(0,10)===iso(TODAY) && o.status!=='Cancelled');
+  const sold = myOrders.reduce((x,o)=>x+orderTotal(o),0), target = 60000000;
+  const offered = S.gaps.filter(g=>g.offeredOn===iso(TODAY)).length;
+  return header('Hari ini', `Rute Denpasar Barat · ${fmtDate(TODAY)} · ${done} / ${vs.length} kunjungan selesai`) + `
+  <div class="phone">
+    <div class="growday"><div class="small"><b>📈 Target pertumbuhan hari ini</b></div>
+      <div class="row small" style="margin-top:6px"><span style="flex:1">Order ${rpM(sold)} / ${rpM(target)}</span><span>Lini baru ditawarkan ${offered} / ${vs.length}</span></div>
+      <div class="bar-h" style="margin-top:6px"><i style="width:${Math.min(100,sold/target*100)}%;background:var(--green)"></i></div></div>
+    <div class="bar"><span>SAKA Field</span><span>📶 lemah · antrean offline: ${S.offlineQueue||0}</span></div>
+    <div class="bar-h" style="margin-bottom:12px"><i style="width:${vs.length?done/vs.length*100:0}%"></i></div>
+    ${vs.map(v=>{ const a = acc(v.acc); return `<div class="list-item" data-go="shop" data-p="${a.id}">
+      <div class="seq">${v.seq}</div>
+      <div style="flex:1"><b>${esc(a.name)}</b><div class="small muted">${esc(a.city)} · Tier ${a.tier} · ${statusPill(a.status)}</div></div>
+      ${v.status==='Done' ? statusPill('Done') : `<button class="btn sm pri" data-act="startVisit" data-id="${v.id}">Check-in</button>`}
+    </div>`; }).join('') || '<p class="muted">Tidak ada kunjungan hari ini.</p>'}
+    <div class="row mtop"><button class="btn" data-act="newShop">+ Toko baru</button><button class="btn" data-go="shops">Semua toko</button></div>
+  </div>`;
+}
+function vShops(){
+  const mine = S.accounts.filter(a=>S.me==='SP' ? a.owner==='SP' : true);
+  return header('Toko saya', 'Pelanggan di rute Anda') + `<div class="card tablewrap"><table>
+    <tr><th>Toko</th><th>Segmen / tier</th><th>Provinsi</th><th>Status kredit</th><th class="n">Kredit tersedia</th><th class="n">Lini 3 bln</th><th>Aktivitas</th></tr>
+    ${mine.map(a=>`<tr class="click" data-go="shop" data-p="${a.id}"><td><b>${esc(a.name)}</b><div class="small muted">${esc(a.erp||'menunggu kode ERP')}</div></td><td>${esc(tr(a.segment))} · ${a.tier}</td><td>${esc(a.province)}</td><td>${statusPill(a.status)}</td><td class="n">${rpM(available(a))}</td><td class="n">${a.lines3m}</td><td>${statusPill(a.activity)}</td></tr>`).join('')}
+  </table></div>`;
+}
+function vShop(id){
+  const a = acc(id); if (!a) return header('Tidak ditemukan','');
+  const t = termsFor(a); const pb = playbookFor(a);
+  const gaps = S.gaps.filter(g=>g.acc===id && ['Open','Offered'].includes(g.status)).sort((x,y)=>x.rank-y.rank).slice(0,3);
+  const orders = S.orders.filter(o=>o.acc===id).slice(0,5);
+  const cases = S.cases.filter(c=>c.acc===id && c.status!=='Closed');
+  const visit = S.visits.find(v=>v.acc===id && v.status==='Planned');
+  const lastV = S.visits.filter(v=>v.acc===id && v.status==='Done').slice(-1)[0];
+  return header(esc(a.name), `${esc(a.city)}, ${esc(a.province)} · ${esc(tr(a.segment))} tier ${a.tier} · ${esc(a.erp)}`,
+    `<div class="row">${visit?`<button class="btn pri" data-act="startVisit" data-id="${visit.id}">Mulai kunjungan</button>`:''}<button class="btn" data-act="newOrder" data-acc="${a.id}" data-ch="Visit">Order baru</button><button class="btn" data-act="collect" data-acc="${a.id}">Terima pembayaran</button></div>`) + `
+  ${a.status==='Hold'?`<div class="warn" style="margin-bottom:14px"><b>Toko ditahan, tetap bisa jual:</b> buat order dengan pembayaran tunai atau QRIS saat kirim (tanpa memakai limit kredit), atau terima pembayaran sebagian tunggakan dulu. <button class="btn sm" data-act="newOrder" data-acc="${a.id}" data-ch="Visit" data-pay="Cash">Order tunai/QRIS</button></div>`:''}
+  <div class="grid g2">
+    <div class="card growcard"><h2>📈 Top 3 peluang lini baru</h2>${gaps.length ? `<table>${gaps.map(g=>`<tr><td>${g.rank}</td><td>${esc(prod(g.prod).name)}<div class="small muted">± ${rpM((prod(g.prod).list['PB-B']||0)*25)}/bulan</div></td><td>${g.status==='Open'?'<span class="pill p-blue">Terbuka</span>':statusPill(g.status)}</td><td><span class="pill p-${g.band==='High'?'green':'amber'}">Margin ${g.band==='High'?'tinggi':'sedang'}</span></td></tr>`).join('')}</table>` : '<p class="muted">Semua lini wajib sudah dibeli.</p>'}</div>
+    <div class="card"><h2>Ketentuan (dari Customer Terms ${t.id}, ${t.version})</h2><div class="kv">
+      <div>Price book</div><div>${t.priceBook}</div><div>Diskon maks</div><div>${t.maxDisc}% (lebih perlu persetujuan)</div>
+      <div>Termin</div><div>${t.termsDays} hari</div><div>Frekuensi kunjungan</div><div>${t.freq}</div>
+      <div>Minimum drop</div><div>${rp(t.minDrop)}</div><div>Janji kirim</div><div>${t.deliveryDays} hari</div>
+      <div>Playbook provinsi</div><div>${pb.role} · ${pb.stage} · kredit ${pb.credit}</div></div></div>
+  </div>
+  <div class="grid g4 mtop">
+    <div class="card tile"><div class="k">Status kredit</div><div class="v">${statusPill(a.status)}</div><div class="s">Skor ${a.score} · ${esc(a.step==='Standard'?'Standar':a.step)}</div></div>
+    <div class="card tile"><div class="k">Kredit tersedia</div><div class="v" style="color:${available(a)<0?'var(--red)':'inherit'}">${rpM(available(a))}</div><div class="s">Limit ${rpM(a.limit)}</div></div>
+    <div class="card tile"><div class="k">Jatuh tempo lewat</div><div class="v">${rpM(a.overdue)}</div><div class="s">${a.oldestDays ? 'Tertua '+a.oldestDays+' hari' : 'Tidak ada'}</div></div>
+    <div class="card tile"><div class="k">Lini per toko (3 bln)</div><div class="v">${a.lines3m}</div><div class="s">Target ${t.mustStock} lini wajib</div></div>
+  </div>
+  <div class="grid g2 mtop">
+    <div class="card"><h2>Order terbuka & terakhir</h2>${orders.length? `<table>${orders.map(o=>`<tr class="click" data-go="order" data-p="${o.id}"><td>${o.id}</td><td>${tr(o.channel)}</td><td>${statusPill(o.status)}</td><td class="n">${rpM(orderTotal(o))}</td></tr>`).join('')}</table>`:'<p class="muted">Belum ada order.</p>'}</div>
+    <div class="card"><h2>Kasus terbuka & catatan</h2>${cases.map(c=>`<div class="small"><b>${c.id}</b> ${esc(c.subject)} ${statusPill(c.type)}</div>`).join('') || '<p class="muted small">Tidak ada kasus terbuka.</p>'}
+      <div class="small mtop"><b>Catatan kunjungan terakhir:</b> ${lastV ? esc(lastV.notes||'–') : 'Belum ada kunjungan selesai di prototipe ini.'}</div>
+      <div class="small"><b>Promo berjalan:</b> Pipa PVC: beli 50 batang gratis 2 (s/d akhir bulan)</div></div>
+  </div>`;
+}
+
+/* Visit routine (FLW-02), 7 steps */
+let VR = null;
+function startVisit(vid){
+  const v = S.visits.find(x=>x.id===vid); const a = acc(v.acc);
+  const dist = Math.round(Math.random()*180 + 20);
+  VR = {vid, acc:a.id, step:0, t0:Date.now(), dist, stockOuts:'', gapId:null, gapResult:'', reject:'', orderId:null, collected:0, compNotes:'', compPrice:'', next:''};
+  renderVisit();
+}
+function renderVisit(){
+  const a = acc(VR.acc); const steps = ['Check-in','Cek stok lini kunci','Order ulang','Tawarkan satu lini baru','Penagihan','Harga pesaing','Kunjungan berikut'];
+  const gap = S.gaps.filter(g=>g.acc===a.id && g.status==='Open').sort((x,y)=>x.rank-y.rank)[0];
+  const elapsed = Math.round((Date.now()-VR.t0)/1000);
+  let body = '';
+  switch (VR.step){
+    case 0: body = `<div class="${VR.dist>300?'warn':'good'}">Lokasi tercatat. Jarak dari toko: <b>${VR.dist} m</b>${VR.dist>300?' (ditandai: > 300 m)':''}.</div><p class="small muted">Disimpan ke antrean offline bila sinyal lemah, sinkron otomatis nanti.</p>`; break;
+    case 1: body = `<div class="f"><label>Lini kunci yang kosong di rak</label><textarea id="vr_stock" rows="3" placeholder="mis. Semen 50 kg habis, Cat putih tinggal 2">${esc(VR.stockOuts)}</textarea></div>`; break;
+    case 2: body = VR.orderId ? `<div class="good">Order ${VR.orderId} dibuat (${statusPill(S.orders.find(o=>o.id===VR.orderId).status)}).</div>` : `<p>Buat order dari keranjang biasa toko ini.</p><button class="btn pri" data-act="visitOrder">Buka order (keranjang biasa)</button> <button class="btn" data-act="vrNext">Tidak order hari ini</button>`; break;
+    case 3: body = gap ? `<p>Tawarkan: <b>${esc(prod(gap.prod).name)}</b> <span class="pill p-green">Margin ${gap.band==='High'?'tinggi':'sedang'}</span></p>
+      <div class="row"><button class="btn ${VR.gapResult==='Accepted'?'ok':''}" data-act="gapRes" data-r="Accepted" data-g="${gap.id}">Diterima</button><button class="btn ${VR.gapResult==='Rejected'?'no':''}" data-act="gapRes" data-r="Rejected" data-g="${gap.id}">Ditolak</button></div>
+      ${VR.gapResult==='Rejected'?`<div class="f mtop"><label>Alasan</label><select id="vr_rej"><option>Harga</option><option>Tidak ada tempat</option><option>Sudah beli dari pesaing</option><option>Tidak ada permintaan</option></select></div>`:''}` : '<p class="muted">Tidak ada lini baru untuk ditawarkan.</p>'; break;
+    case 4: body = `<p>Jatuh tempo lewat: <b>${rp(a.overdue)}</b></p><div class="f"><label>Jumlah diterima</label><input id="vr_amt" type="number" value="${VR.collected||''}" placeholder="0"></div><div class="f"><label>Metode</label><select id="vr_m"><option value="Cash">Tunai</option><option>Transfer</option><option>Giro</option><option>QRIS</option></select></div>`; break;
+    case 5: body = `<div class="f"><label>Catatan pesaing</label><input id="vr_comp" value="${esc(VR.compNotes)}" placeholder="mis. Toko sebelah jual semen Rp 61.000"></div><div class="f"><label>Harga pesaing (Rp)</label><input id="vr_cp" type="number" value="${esc(VR.compPrice)}"></div>`; break;
+    case 6: body = `<div class="f"><label>Tindakan berikut</label><input id="vr_next" value="${esc(VR.next)}" placeholder="mis. Bawa sampel cat eksterior"></div><p class="small muted">Waktu kunjungan: ${elapsed} detik (target < 120).</p>`; break;
+  }
+  modal(`<h3>Kunjungan: ${esc(a.name)}</h3><div class="steps">${steps.map((s,i)=>`<div class="${i<=VR.step?'on':''}"></div>`).join('')}</div>
+    <p class="small muted">Langkah ${VR.step+1} dari 7 · <b>${steps[VR.step]}</b></p>${body}
+    <div class="row mtop" style="justify-content:space-between"><button class="btn" data-act="closeModal">Tutup</button>
+    <button class="btn pri" data-act="vrNext">${VR.step===6?'Selesai':'Lanjut'}</button></div>`);
+}
+function vrCollect(){
+  const g = id => { const el = document.getElementById(id); return el ? el.value : null; };
+  if (VR.step===1) VR.stockOuts = g('vr_stock');
+  if (VR.step===3 && VR.gapResult==='Rejected') VR.reject = g('vr_rej');
+  if (VR.step===4){ VR.collected = +g('vr_amt')||0; VR.method = g('vr_m'); }
+  if (VR.step===5){ VR.compNotes = g('vr_comp'); VR.compPrice = g('vr_cp'); }
+  if (VR.step===6) VR.next = g('vr_next');
+}
+function vrNext(){
+  vrCollect();
+  if (VR.step < 6){ VR.step++; renderVisit(); return; }
+  const v = S.visits.find(x=>x.id===VR.vid); const a = acc(VR.acc);
+  Object.assign(v, {status:'Done', checkIn:new Date(VR.t0).toISOString(), dist:VR.dist, order:VR.orderId, notes:[VR.stockOuts && 'Stok kosong: '+VR.stockOuts, VR.compNotes && 'Pesaing: '+VR.compNotes, VR.next && 'Berikut: '+VR.next].filter(Boolean).join(' · '), seconds:Math.round((Date.now()-VR.t0)/1000)});
+  if (VR.gapId){ const gp = S.gaps.find(x=>x.id===VR.gapId); gp.status = VR.gapResult; gp.offeredOn = iso(TODAY); if (VR.gapResult==='Rejected') gp.reason = VR.reject; }
+  if (VR.collected>0) addReceipt(a.id, VR.collected, VR.method||'Cash', v.id);
+  save(); closeModal(); render(); toast(`Kunjungan selesai dalam ${v.seconds} detik.`);
+  VR = null;
+}
+function addReceipt(accId, amt, method, visitId, giro){
+  const a = acc(accId);
+  const r = {id:'KW-'+(S.seqReceipt++), acc:accId, amount:amt, method, visit:visitId||null, giro:giro||null, status:'Recorded', by:S.me, at:new Date().toISOString()};
+  S.collections.unshift(r);
+  a.overdue = Math.max(0, a.overdue - amt); a.exposure = Math.max(0, a.exposure - amt); if (!a.overdue) a.oldestDays = 0;
+  log('INT-08', `Receipt ${r.id} ${rp(amt)} ${method} from ${a.name}; queued for ERP (cash applied in ERP)`);
+  return r;
+}
+
+/* Order screen (SCR-04) */
+function vOrder(id){
+  const o = S.orders.find(x=>x.id===id); if (!o) return header('Order tidak ditemukan','');
+  const a = acc(o.acc); const t = termsFor(a); const edit = o.status==='Draft';
+  const total = orderTotal(o);
+  const showFloor = isMgr();
+  const prodOpts = S.products.filter(p=>!o.lines.some(l=>l.prod===p.id)).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  const aps = S.approvals.filter(x=>x.order===o.id);
+  return header(`${o.id} · ${esc(a.name)}`, `Kanal ${tr(o.channel)} · ${statusPill(o.status)} · price book ${t.priceBook} · diskon maks ${t.maxDisc}% · pembayaran ${edit?`<select data-act-change="setPay" data-id="${o.id}"><option value="Credit" ${o.payment!=='Cash'?'selected':''}>Kredit (termin)</option><option value="Cash" ${o.payment==='Cash'?'selected':''}>Tunai/QRIS saat kirim</option></select>`:(o.payment==='Cash'?'Tunai/QRIS':'Kredit')}`,
+    `<div class="row"><button class="btn" data-go="shop" data-p="${a.id}">Kartu toko</button>${edit?`<button class="btn pri" data-act="submitOrder" data-id="${o.id}">Ajukan order</button>`:''}${['Sent','Delivered','Invoiced'].includes(o.status)?`<button class="btn" data-act="resend" data-id="${o.id}">Kirim ulang ke ERP (uji UAT-08)</button>`:''}</div>`) + `
+  <div class="card tablewrap"><table>
+    <tr><th>Produk</th><th class="n">Qty</th><th class="n">Harga list</th>${showFloor?'<th class="n">Harga dasar</th>':''}<th class="n">Disk %</th><th>Alasan / berakhir</th><th class="n">Net</th><th>Band</th><th class="n">Total lini</th>${edit?'<th></th>':''}</tr>
+    ${o.lines.map((l,i)=>{ const st = lineState(o,l); const gap = S.gaps.find(g=>g.acc===a.id && g.prod===l.prod && ['Open','Offered','Accepted'].includes(g.status)); return `<tr>
+      <td>${esc(prod(l.prod).name)} ${gap?'<span class="pill p-blue">lini baru</span>':''}<div class="small muted">${prod(l.prod).erp} · ${prod(l.prod).unit}</div></td>
+      <td class="n">${edit?`<input class="q" type="number" min="0" value="${l.qty}" data-line="${i}" data-f="qty">`:l.qty}</td>
+      <td class="n">${rp(l.list)}</td>${showFloor?`<td class="n">${rp(l.floor)}</td>`:''}
+      <td class="n">${edit?`<input class="q" style="width:64px" type="number" step="0.5" min="0" value="${l.disc}" data-line="${i}" data-f="disc">`:l.disc}</td>
+      <td>${edit && l.disc>0 ? `<select data-line="${i}" data-f="reason" style="max-width:130px"><option value="">Alasan…</option>${['Bigger drop','Full truck','Faster payment','Added line','Project','Promotion','Clearance','Other'].map(r=>`<option value="${r}" ${l.reason===r?'selected':''}>${tr(r)}</option>`).join('')}</select> <input type="date" data-line="${i}" data-f="expiry" value="${l.expiry}">` : `<span class="small">${esc(tr(l.reason))} ${l.expiry?'· s/d '+fmtDate(l.expiry):''}</span>`}</td>
+      <td class="n">${rp(l.net)}</td><td>${bandPill(st.band)}${st.need?` <span class="small muted">${st.need}</span>`:''}</td>
+      <td class="n">${rp(l.net*l.qty)}</td>${edit?`<td><button class="btn sm" data-act="rmLine" data-i="${i}" data-id="${o.id}">✕</button></td>`:''}</tr>`; }).join('')}
+    <tr><td colspan="${showFloor?8:7}" style="text-align:right"><b>Total</b></td><td class="n"><b>${rp(total)}</b></td>${edit?'<td></td>':''}</tr>
+  </table>
+  ${edit?`<div class="row mtop"><select id="addProd">${prodOpts}</select><button class="btn" data-act="addLine" data-id="${o.id}">Tambah lini</button>
+    <span class="small muted">Kredit tersedia ${rp(available(a))} · minimum drop ${rp(t.minDrop)}${showFloor?'':' · harga dasar hanya terlihat oleh manajer'}</span></div>`:''}
+  </div>
+  <div class="grid g2 mtop">
+    <div class="card"><h2>Pemeriksaan dan riwayat</h2>
+      ${o.promised?`<div class="kv"><div>Tanggal janji kirim</div><div>${fmtDate(o.promised)}</div><div>Order ERP</div><div>${o.erpNo||'–'}</div><div>Dikirim ke ERP</div><div>${fmtDT(o.sentAt)}</div><div>Pemilik kredit</div><div>${user(o.ownerCredit)?.name||'–'}</div></div>`:''}
+      ${(o.stockNotes||[]).map(n=>`<div class="warn mtop small">Stok: ${esc(n)}</div>`).join('')}
+      <ul class="small">${o.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>
+    <div class="card"><h2>Persetujuan</h2>${aps.length ? aps.map(apRow).join('') : '<p class="muted small">Belum ada yang diperlukan.</p>'}</div>
+  </div>`;
+}
+function apRow(ap){
+  const who = user(currentApprover(ap));
+  const can = ap.status==='Pending' && currentApprover(ap)===S.me && ap.requestedBy!==S.me;
+  const r = ap.accretion;
+  return `<div class="card" style="margin-bottom:8px;padding:12px">
+    <div class="row"><b>${ap.id}</b> <span class="pill p-grey">${ap.type}</span> ${statusPill(ap.status)} <span class="sp" style="flex:1"></span><span class="small muted">${ap.status==='Pending'?'Menunggu '+who.role+' (langkah '+ap.stage+(ap.second?' dari 2':'')+') · batas '+fmtDT(ap.deadline):''}</span></div>
+    <div class="small" style="margin:6px 0">${esc(ap.reason)}</div>
+    ${r!=null?`<div class="small">Rasio akresi: <b>${pct(r)}</b> ${statusPill(r>=ROE_PASS?'Pass':r>=ROE_FLOOR?'Dilutive':'Reject')}</div>`:''}
+    <div class="small muted">Diminta oleh ${user(ap.requestedBy).role} · ${fmtDT(ap.at)}${ap.history.map(h=>` · ${h.by==='system'?h.act:user(h.by).role+': '+h.act}`).join('')}</div>
+    ${can?`<div class="row mtop"><button class="btn ok sm" data-act="approve" data-id="${ap.id}">Setujui</button><button class="btn no sm" data-act="reject" data-id="${ap.id}">Tolak</button></div>`:''}
+  </div>`;
+}
+
+function vScorecard(){
+  const kpis = [
+    {k:'📈 Pertumbuhan penjualan vs tahun lalu', w:25, target:'+15%', actual:'+12%', att:80},
+    {k:'📈 Lini per toko', w:20, target:'+2 lini', actual:'+1.5', att:75},
+    {k:'📈 Toko baru dan win-back', w:15, target:'4', actual:'5', att:125},
+    {k:'🛡️ Pocket margin vs target (batas bawah)', w:20, target:'12.0%', actual:'11.4%', att:95},
+    {k:'🛡️ Hari piutang di rute', w:10, target:'≤ 45', actual:'47', att:96},
+    {k:'Kepatuhan rencana kunjungan', w:10, target:'95%', actual:'91%', att:96},
+  ];
+  const overdueGate = S.accounts.filter(a=>a.owner==='SP').some(a=>a.oldestDays>30);
+  return header('Skor saya', 'Desember 2026 · dimuat bulanan dari laporan (INT-10)') + `<div class="card"><table>
+    <tr><th>KPI</th><th class="n">Bobot</th><th class="n">Target</th><th class="n">Aktual</th><th style="width:30%">Pencapaian</th></tr>
+    ${kpis.map(k=>`<tr><td>${k.k}</td><td class="n">${k.w}%</td><td class="n">${k.target}</td><td class="n">${k.actual}</td><td><div class="row"><div class="bar-h" style="flex:1"><i style="width:${Math.min(k.att,100)}%;background:${k.att>=95?'var(--green)':'var(--amber)'}"></i></div><span class="small">${k.att}%</span></div></td></tr>`).join('')}
+  </table>
+  <p class="small muted mtop">Insentif dipimpin pertumbuhan (📈 60%). Pagar ROE (🛡️) menjaga agar pertumbuhan itu akretif: margin di bawah target menahan bonus pertumbuhan.</p>
+  <div class="${overdueGate?'warn':'good'} mtop">Status pembayaran insentif: ${overdueGate?'<b>Ditahan</b>: ada toko dengan tunggakan > 30 hari di rute Anda (gerbang FLW-13).':'<b>Lolos</b>.'}</div></div>`;
+}
+
+/* ---------- DESK ---------- */
+function vDesk(){
+  const f = param || 'all';
+  const list = S.orders.filter(o => f==='all' ? true : f==='exceptions' ? o.status==='On hold' : o.status===f);
+  const tabs = ['all','exceptions','Draft','Sent','Delivered'];
+  return header('Buku order', 'Satu buku order untuk kunjungan, telepon, WhatsApp, penawaran dan portal (aturan A4)', `<button class="btn pri" data-act="deskNew">Order telepon baru</button>`) + `
+  <div class="tabs">${tabs.map(t=>`<button class="${f===t?'on':''}" data-go="desk" data-p="${t}">${t==='all'?'Semua':t==='exceptions'?'Pengecualian ('+S.orders.filter(o=>o.status==='On hold').length+')':tr(t)}</button>`).join('')}</div>
+  <div class="card tablewrap"><table><tr><th>Order</th><th>Pelanggan</th><th>Kanal</th><th>Status</th><th>Tahanan</th><th>Janji kirim</th><th>No. ERP</th><th class="n">Nilai</th></tr>
+  ${list.map(o=>`<tr class="click" data-go="order" data-p="${o.id}"><td>${o.id}</td><td>${esc(acc(o.acc).name)}</td><td>${tr(o.channel)}</td><td>${statusPill(o.status)}</td><td class="small">${o.holds.map(h=>h.reason).join(', ')||'–'}</td><td>${fmtDate(o.promised)}</td><td>${o.erpNo||'–'}</td><td class="n">${rp(orderTotal(o))}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">Tidak ada order.</td></tr>'}
+  </table></div>`;
+}
+function vWhatsApp(){
+  const c = S.conversations.find(x=>x.id===param) || S.conversations[0];
+  return header('Kotak masuk WhatsApp', 'Pesan WhatsApp diarahkan ke antrean Desk Order dan Layanan') + `<div class="grid" style="grid-template-columns:260px 1fr">
+    <div class="card" style="padding:8px">${S.conversations.map(x=>`<div class="list-item" data-go="whatsapp" data-p="${x.id}" style="${x.id===c?.id?'border-color:var(--brand)':''}"><div style="flex:1"><b>${esc(x.from)}</b><div class="small muted">${esc(x.msgs.slice(-1)[0].t.slice(0,40))}…</div></div>${statusPill(x.status==='Waiting'?'Pending':'Done')}</div>`).join('')}</div>
+    ${c?`<div class="card"><h2>${esc(c.from)} <span class="sp"></span><span class="small muted">Opt-in: ${acc(c.acc).optIn?'ya':'tidak'}</span></h2>
+      <div style="background:#efe9df;border-radius:10px;padding:12px;min-height:180px">${c.msgs.map(m=>`<div style="display:flex;justify-content:${m.me?'flex-end':'flex-start'};margin-bottom:6px"><div style="background:${m.me?'#dcf3d0':'#fff'};padding:7px 10px;border-radius:9px;max-width:75%">${esc(m.t)}</div></div>`).join('')}</div>
+      <div class="row mtop"><button class="btn pri" data-act="waOrder" data-id="${c.id}">Buat order dari percakapan</button><button class="btn" data-act="waCase" data-id="${c.id}">Buat kasus</button><button class="btn" data-act="waStatement" data-id="${c.id}">Kirim rekening koran</button></div></div>`:''}
+  </div>`;
+}
+function vCases(){
+  return header('Kasus', 'Pertanyaan, keluhan, retur dan sengketa') + `<div class="card tablewrap"><table><tr><th>Kasus</th><th>Pelanggan</th><th>Jenis</th><th>Kategori</th><th>Tingkat</th><th>Perihal</th><th>Status</th><th></th></tr>
+  ${S.cases.map(c=>`<tr><td>${c.id}</td><td>${esc(acc(c.acc).name)}</td><td>${tr(c.type)}</td><td>${esc(tr(c.category))}</td><td>${tr(c.severity)}</td><td>${esc(c.subject)}${c.invoice?`<div class="small muted">Faktur ${c.invoice} ditandai sengketa</div>`:''}${c.rootCause?`<div class="small muted">Akar masalah: ${esc(c.rootCause)}</div>`:''}</td><td>${statusPill(c.status==='Open'?'Pending':'Done')}</td><td>${c.status==='Open'?`<button class="btn sm" data-act="closeCase" data-id="${c.id}">Tutup</button>`:''}</td></tr>`).join('')}
+  </table></div>`;
+}
+
+/* ---------- KEY ACCOUNTS ---------- */
+function vProjects(){
+  return header('Proyek', 'Peluang dengan struktur kredit dan gerbang akresi (FLW-12)') + `<div class="card tablewrap"><table>
+  <tr><th>Proyek</th><th>Pelanggan</th><th>Provinsi</th><th>Tahap</th><th class="n">Nilai</th><th class="n">Termin</th><th>Akresi</th><th>Struktur kredit</th><th></th></tr>
+  ${S.opps.map(o=>`<tr><td><b>${esc(o.name)}</b><div class="small muted">${tr(o.type)} · pasokan ${fmtDate(o.supplyStart)} s/d ${fmtDate(o.supplyEnd)}</div></td><td>${esc(acc(o.acc).name)}</td><td>${o.province}</td><td>${tr(o.stage)}</td><td class="n">${rpM(o.value)}</td><td class="n">${o.terms} hr</td>
+  <td>${o.accretion!=null?`${pct(o.accretion)} ${statusPill(o.accretion>=ROE_PASS?'Pass':o.accretion>=ROE_FLOOR?'Dilutive':'Reject')}`:'–'}</td>
+  <td>${o.creditApproved?statusPill('Approved'):statusPill('Pending')}</td>
+  <td class="row"><button class="btn sm" data-go="calculator" data-p="${o.id}">Hitung</button>${o.stage!=='Won'?`<button class="btn sm pri" data-act="markWon" data-id="${o.id}">Tandai Menang</button>`:''}</td></tr>`).join('')}
+  </table></div>`;
+}
+function vCalculator(){
+  const op = S.opps.find(o=>o.id===param);
+  const a = op ? acc(op.acc) : null; const pb = a ? playbookFor(a) : null;
+  const d = {sales: op?op.value:1000000000, pocket:11, cts: a?COST_TO_SERVE[a.segment][pb.zone]:4, loss:1, terms: op?op.terms:45, stockDays: op?20:15};
+  return header('Kalkulator akresi', 'Apakah pertumbuhan ini akretif? APX-01, dipakai oleh APR-02, APR-03, APR-05 dan APR-10. Input adalah estimasi dari laporan, bukan biaya barang.') + `
+  <div class="grid g2"><div class="card">
+    ${op?`<div class="note" style="margin-bottom:12px">Untuk <b>${esc(op.name)}</b> (${esc(a.name)}). Cost-to-serve ${d.cts}% dari ${esc(tr(a.segment))} × ${pb.zone}.</div>`:''}
+    <div class="f"><label>Nilai penjualan tahunan (Rp)</label><input id="c_sales" type="number" value="${d.sales}"></div>
+    <div class="grid g2"><div class="f"><label>Estimasi pocket margin %</label><input id="c_pocket" type="number" step="0.1" value="${d.pocket}"></div>
+    <div class="f"><label>Cost-to-serve %</label><input id="c_cts" type="number" step="0.1" value="${d.cts}"></div>
+    <div class="f"><label>Estimasi kerugian kredit %</label><input id="c_loss" type="number" step="0.1" value="${d.loss}"></div>
+    <div class="f"><label>Termin pembayaran (hari)</label><input id="c_terms" type="number" value="${d.terms}"></div>
+    <div class="f"><label>Hari stok khusus</label><input id="c_stock" type="number" value="${d.stockDays}"></div>
+    <div class="f"><label>Hari utang (perusahaan)</label><input value="${PAYABLE_DAYS}" disabled></div></div>
+    <button class="btn pri" data-act="calc">Hitung</button>
+    ${op?` <button class="btn" data-act="calcSubmit" data-id="${op.id}">Ajukan APR-03 dan APR-05</button>`:''}
+  </div><div class="card" id="calcOut"><p class="muted">Isi input lalu tekan Hitung.</p>
+    <pre class="small muted">extra_profit  = sales × (pocket% − cost_to_serve% − credit_loss%)
+extra_capital = sales × (terms + stock_days − payable_days) / 365
+accretion     = extra_profit / extra_capital</pre>
+    <p class="small">≥ ${ROE_PASS}% Lolos · ${ROE_FLOOR}% s/d ${ROE_PASS}% Dilutif (persetujuan CEO + jalur bertanggal) · &lt; ${ROE_FLOOR}% Tolak</p></div></div>`;
+}
+function readCalc(){ const n = id => +document.getElementById(id).value; return {sales:n('c_sales'), pocket:n('c_pocket'), cts:n('c_cts'), loss:n('c_loss'), terms:n('c_terms'), stockDays:n('c_stock')}; }
+
+/* ---------- CREDIT ---------- */
+function vCredit(){
+  const holds = S.approvals.filter(a=>a.type==='APR-04' && a.status==='Pending').map(ap=>({ap, o:S.orders.find(o=>o.id===ap.order)})).sort((x,y)=>orderTotal(y.o)-orderTotal(x.o));
+  const limits = S.approvals.filter(a=>a.type==='APR-05' && a.status==='Pending');
+  const watch = S.accounts.filter(a=>a.status!=='Open');
+  const buckets = [['Belum jatuh tempo',0,0],['1–30',1,30],['31–60',31,60],['61–90',61,90],['> 90',91,9999]].map(([n,lo,hi])=>({n, v:S.invoices.filter(i=>{ const d = Math.floor((TODAY-new Date(i.due))/864e5); return lo===0? d<=0 : d>=lo && d<=hi; }).reduce((s,i)=>s+i.open,0)}));
+  const totalAR = buckets.reduce((s,b)=>s+b.v,0);
+  const heldVal = holds.reduce((x,h)=>x+orderTotal(h.o),0);
+  const cand = S.accounts.filter(a=>a.status==='Open' && !a.overdue && a.limit && a.exposure/a.limit>=0.5);
+  return header('Meja kerja kredit', 'Kredit yang memungkinkan penjualan: lepas tahanan cepat, naikkan limit pembayar baik, tagih tunggakan') + `
+  <div class="growday" style="margin-bottom:14px"><b>📈 Penjualan tertahan kredit: ${rpM(heldVal)}</b> <span class="small muted">· ${holds.length} order · setiap jam tertahan adalah penjualan tertunda</span></div>
+  <div class="grid g4">${buckets.map(b=>`<div class="card tile"><div class="k">Umur piutang ${b.n}</div><div class="v">${rpM(b.v)}</div><div class="s">${pct(totalAR? b.v/totalAR*100:0,0)} dari piutang terbuka</div></div>`).slice(0,4).join('')}</div>
+  <div class="card mtop"><h2>Antrean pelepasan tahanan (APR-04, batas 2 jam) <span class="sp"></span><span class="small muted">urut nilai order</span></h2>
+    ${holds.length ? holds.map(({ap,o})=>apRow(ap)+`<div class="small" style="margin:-4px 0 12px 4px"><a href="#order/${o.id}">Buka ${o.id}</a> · ${rp(orderTotal(o))} · tersedia ${rp(available(acc(o.acc)))}</div>`).join('') : '<p class="muted">Tidak ada order yang ditahan kredit.</p>'}</div>
+  <div class="card mtop growcard"><h2>📈 Kandidat kenaikan limit <span class="sp"></span><span class="small muted">lancar, tanpa tunggakan, pemakaian limit ≥ 50%</span></h2>${cand.length?`<table><tr><th>Pelanggan</th><th class="n">Limit</th><th class="n">Terpakai</th><th class="n">Pemakaian</th><th></th></tr>${cand.map(a=>`<tr><td>${esc(a.name)}</td><td class="n">${rpM(a.limit)}</td><td class="n">${rpM(a.exposure)}</td><td class="n">${pct(a.exposure/a.limit*100,0)}</td><td>${S.approvals.some(x=>x.ref===a.id && x.type==='APR-05' && x.status==='Pending')?statusPill('Pending'):`<button class="btn sm" data-act="raiseLimit" data-id="${a.id}">Usulkan +25%</button>`}</td></tr>`).join('')}</table>`:'<p class="muted small">Tidak ada kandidat saat ini.</p>'}</div>
+  <div class="grid g2 mtop"><div class="card"><h2>Permintaan limit dan termin (APR-05)</h2>${limits.length?limits.map(apRow).join(''):'<p class="muted small">Tidak ada yang menunggu.</p>'}</div>
+  <div class="card"><h2>Daftar pantauan</h2><table><tr><th>Pelanggan</th><th>Status</th><th class="n">Tunggakan</th><th class="n">Tertua</th><th></th></tr>
+    ${watch.map(a=>`<tr><td>${esc(a.name)}</td><td>${statusPill(a.status)}</td><td class="n">${rpM(a.overdue)}</td><td class="n">${a.oldestDays} hr</td><td>${S.me==='FMC'||S.me==='FD'?`<select data-act-change="setCredit" data-id="${a.id}"><option value="Open" ${a.status==='Open'?'selected':''}>Lancar</option><option value="Watch" ${a.status==='Watch'?'selected':''}>Diawasi</option><option value="Hold" ${a.status==='Hold'?'selected':''}>Ditahan</option></select>`:''}</td></tr>`).join('')}</table>
+    <p class="small muted">Status kredit hanya dapat diubah oleh tim kredit (keamanan tingkat field).</p></div></div>
+  <div class="card mtop"><h2>Penagihan tercatat (INT-08, cek setoran hari yang sama)</h2>${S.collections.length?`<table><tr><th>Kuitansi</th><th>Pelanggan</th><th>Metode</th><th class="n">Jumlah</th><th>Status</th><th>Dicatat</th></tr>${S.collections.map(c=>`<tr><td>${c.id}</td><td>${esc(acc(c.acc).name)}</td><td>${tr(c.method)}${c.giro?' · '+esc(c.giro):''}</td><td class="n">${rp(c.amount)}</td><td>${tr(c.status)}</td><td>${fmtDT(c.at)}</td></tr>`).join('')}</table>`:'<p class="muted small">Belum ada kuitansi. Catat dari kunjungan atau kartu toko.</p>'}</div>`;
+}
+
+/* ---------- COCKPIT ---------- */
+function vCockpit(){
+  const orders = S.orders.filter(o=>o.status!=='Cancelled' && o.status!=='Draft');
+  const bands = {Green:0,Amber:0,Red:0}; let lines = 0;
+  for (const o of orders) for (const l of o.lines){ bands[band(l.net,l.floor)] += l.net*l.qty; lines++; }
+  const bt = bands.Green+bands.Amber+bands.Red || 1;
+  const byProv = {}; for (const o of orders){ const p = acc(o.acc).province; byProv[p] = (byProv[p]||0) + orderTotal(o); }
+  const maxP = Math.max(1, ...Object.values(byProv));
+  const pend = S.approvals.filter(a=>a.status==='Pending').length;
+  const total = Object.values(byProv).reduce((x,y)=>x+y,0);
+  const gapLines = orders.flatMap(o=>o.lines.filter(l=>S.gaps.some(g=>g.acc===o.acc && g.prod===l.prod)).map(l=>l.net*l.qty)).reduce((x,y)=>x+y,0);
+  const accepted = S.gaps.filter(g=>g.status==='Accepted').length, openGaps = S.gaps.filter(g=>['Open','Offered'].includes(g.status)).length;
+  const pipe = S.opps.filter(o=>o.stage!=='Won' && o.stage!=='Lost'), won = S.opps.filter(o=>o.stage==='Won');
+  const inactive = S.accounts.filter(a=>a.activity!=='Active');
+  const lostVal = S.lostSales.reduce((x,l)=>x + l.qty*(prod(l.prod).list['PB-B']||0),0);
+  const heldVal = S.orders.filter(o=>o.status==='On hold').reduce((x,o)=>x+orderTotal(o),0);
+  const greenShare = bands.Green/bt*100;
+  const avg = accretion({sales:1e9, pocket:7.63, cts:0, loss:0, terms:49, stockDays:53});
+  const src = [['Lini baru (cross-selling)', gapLines, `${accepted} diterima · ${openGaps} peluang terbuka`], ['Toko baru dan win-back', 0, `${S.leads.length} toko baru diajukan · ${inactive.length} toko untuk win-back`], ['Proyek', won.reduce((x,o)=>x+o.value,0), `pipeline ${rpM(pipe.reduce((x,o)=>x+o.value,0))} · ${won.length} menang`]];
+  return header('Kokpit pertumbuhan', 'Tujuan: pertumbuhan penjualan. Pagar: setiap pertumbuhan harus akretif (ROE ≥ 27%). Baseline Jan s/d Okt 2026 dari laporan; buku order langsung dari aplikasi ini') + `
+  <div class="grid g4">
+    <div class="card tile"><div class="k">Penjualan (Jan–Okt 2026)</div><div class="v">Rp 186,1 M</div><div class="s">pertumbuhan <b>+41%</b> (laporan)</div></div>
+    <div class="card tile"><div class="k">Target pertumbuhan 2027</div><div class="v">+15%</div><div class="s">contoh target, ubah di Pilar kebijakan</div></div>
+    <div class="card tile"><div class="k">Buku order di aplikasi</div><div class="v">${rpM(total)}</div><div class="s">${orders.length} order aktif</div></div>
+    <div class="card tile"><div class="k">🛡️ Pagar ROE</div><div class="v">27,3%</div><div class="s">ROE sebelum pajak · ${statusPill(avg.result)} pertumbuhan rata-rata ${pct(avg.ratio)}</div></div>
+  </div>
+  <div class="grid g3 mtop">
+    <div class="card"><h2>Sumber pertumbuhan</h2>${src.map(([n,v,d])=>`<div style="margin-bottom:10px"><div class="row small"><b style="flex:1">${n}</b><span>${rpM(v)}</span></div><div class="small muted">${d}</div></div>`).join('')}
+      <div class="small"><b>Per provinsi</b></div>${Object.entries(byProv).map(([p,v])=>`<div class="row small" style="margin:4px 0"><span style="width:60px">${p}</span><div class="bar-h" style="flex:1"><i style="width:${v/maxP*100}%"></i></div><span style="width:80px;text-align:right">${rpM(v)}</span></div>`).join('')}</div>
+    <div class="card"><h2>Kualitas pertumbuhan</h2>
+      <div class="kv"><div>Penjualan di band Hijau</div><div><b>${pct(greenShare,0)}</b> dari buku order</div>
+      <div>Akresi pertumbuhan</div><div><b>${pct(avg.ratio)}</b> ${statusPill(avg.result)}</div>
+      <div>Hari piutang</div><div><b>49</b> hari (target ≤ 45)</div>
+      <div>Biaya vs penjualan</div><div><b class="red">+60%</b> vs <b>+41%</b></div></div>
+      <div class="small muted mtop">Akresi = tambahan laba ÷ tambahan modal, memakai margin bersih 7,63%, piutang 49, stok 53 dan utang 25 hari (estimasi dari laporan). Bila margin bersih terus turun atau hari piutang naik, akresi ikut turun.</div>
+      <div class="mtop">${['Green','Amber','Red'].map(b=>`<div class="row small" style="margin-bottom:6px"><span style="width:60px">${bandPill(b)}</span><div class="bar-h" style="flex:1"><i style="width:${bands[b]/bt*100}%;background:var(--${b==='Green'?'green':b==='Amber'?'amber':'red'})"></i></div><span style="width:80px;text-align:right">${rpM(bands[b])}</span></div>`).join('')}</div>
+      ${greenShare<70||avg.result!=='Pass'?'<div class="warn mtop">Pertumbuhan mulai mengikis ROE. Cek diskon Kuning/Merah dan biaya layanan.</div>':'<div class="good mtop">Pertumbuhan saat ini akretif.</div>'}</div>
+    <div class="card"><h2>Pertumbuhan untuk dimenangkan</h2><div class="kv">
+      <div>Peluang lini baru</div><div><b>${openGaps}</b> di toko yang ada</div>
+      <div>Pipeline proyek</div><div><b>${rpM(pipe.reduce((x,o)=>x+o.value,0))}</b> (${pipe.length})</div>
+      <div>Toko untuk win-back</div><div><b>${inactive.length}</b></div>
+      <div>Penjualan hilang (stok)</div><div><b>${rpM(lostVal)}</b> (${S.lostSales.length})</div>
+      <div>Penjualan tertahan kredit</div><div><b>${rpM(heldVal)}</b></div></div>
+      <h2 class="mtop" style="font-size:13px">Kontrol</h2><div class="kv small"><div>Persetujuan menunggu</div><div><a href="#approvals">${pend}</a></div><div>Sengketa terbuka</div><div>${S.cases.filter(c=>c.type==='Dispute'&&c.status==='Open').length}</div></div></div>
+  </div>
+  <div class="card mtop"><h2>Playbook provinsi dan gerbang</h2><div class="tablewrap"><table><tr><th>Provinsi</th><th>Peran</th><th>Tahap</th><th>Rute ke pasar</th><th>Sikap kredit</th><th>Kriteria gerbang</th><th class="n">Plafon investasi</th><th>Tinjauan berikut</th></tr>
+    ${S.playbooks.map(p=>`<tr><td><b>${p.province}</b></td><td>${p.role}</td><td>${p.stage}</td><td>${esc(p.rtm)}</td><td>${p.credit}</td><td class="small">${esc(p.gate)}</td><td class="n">${rpM(p.ceiling)}</td><td>${fmtDate(p.nextReview)}</td></tr>`).join('')}</table></div></div>
+  <div class="card mtop"><h2>Log perubahan</h2>${S.changeLog.length?`<table>${S.changeLog.slice(0,15).map(c=>`<tr><td class="small muted">${fmtDT(c.at)}</td><td><span class="pill p-grey">${c.id}</span></td><td class="small">${esc(c.text)}</td><td class="small muted">${user(c.by)?.role||''}</td></tr>`).join('')}</table>`:'<p class="muted small">Belum ada. Ajukan order atau setujui sesuatu.</p>'}</div>`;
+}
+function vApprovals(){
+  const f = param || 'mine';
+  const list = S.approvals.filter(a => f==='mine' ? a.status==='Pending' && currentApprover(a)===S.me : f==='pending' ? a.status==='Pending' : true);
+  return header('Persetujuan', `Dirutekan dari Matriks Wewenang (Authority_Rule__c). Melihat sebagai ${me().role}.`) + `
+  <div class="tabs">${[['mine','Menunggu saya'],['pending','Semua yang menunggu'],['all','Semua']].map(([k,l])=>`<button class="${f===k?'on':''}" data-go="approvals" data-p="${k}">${l}</button>`).join('')}</div>
+  ${list.map(apRow).join('') || `<div class="card muted">Tidak ada. ${f==='mine'?'Ganti peran demo di kiri bawah ke penyetuju yang disebut pada permintaan.':''}</div>`}`;
+}
+function vPolicy(){
+  const tab = param || 'terms';
+  const T = {terms:['Matriks Ketentuan Pelanggan (OBJ-15)', S.terms, ['segment','tier','channel','priceBook','maxDisc','termsDays','freq','minDrop','deliveryDays','version'], ['maxDisc','termsDays','minDrop','deliveryDays']],
+    sku:['Matriks Kebijakan SKU (OBJ-16)', S.skuPolicy, ['category','cls','role','flex','service','repl','principal','lead','version'], ['service','lead']],
+    playbook:['Playbook Provinsi (OBJ-17)', S.playbooks, ['province','role','stage','credit','depot','zone','ceiling','version'], ['ceiling']],
+    rules:['Matriks Wewenang (OBJ-30)', S.rules, ['id','decision','first','second','hours','expiry','active'], ['hours']],
+    prices:['Price book (OBJ-07)', S.products, ['erp','name','category','unit'], []]}[tab];
+  const coll = {terms:'terms',sku:'skuPolicy',playbook:'playbooks',rules:'rules',prices:'products'}[tab];
+  const COLS = {segment:'Segmen',tier:'Tier',channel:'Kanal',priceBook:'Price book',maxDisc:'Diskon maks',termsDays:'Termin (hari)',freq:'Frekuensi kunjungan',minDrop:'Minimum drop',deliveryDays:'Janji kirim (hari)',version:'Versi',category:'Kategori',cls:'Kelas SKU',role:'Peran',flex:'Fleksibilitas harga',service:'Service level',repl:'Replenishment',principal:'Prinsipal',lead:'Lead time (hari)',province:'Provinsi',stage:'Tahap',credit:'Sikap kredit',depot:'Depo',zone:'Zona harga',ceiling:'Plafon investasi',id:'ID',decision:'Keputusan',first:'Penyetuju 1',second:'Penyetuju 2',hours:'Batas waktu (jam)',expiry:'Jika lewat batas',active:'Aktif',erp:'Kode ERP',name:'Nama',unit:'Satuan'};
+  const fmt = (k,v) => k==='first'||k==='second' ? (v?user(v).role:'–') : (k==='minDrop'||k==='ceiling') ? rpM(v) : k==='maxDisc'||k==='service' ? v+'%' : k==='active' ? (v?'Ya':'Tidak') : esc(tr(v));
+  return header('Pilar kebijakan', 'Kebijakan adalah data: perubahan adalah edit record lewat persetujuan dua orang (FLW-14 / APR-08), bukan rilis') + `
+  <div class="tabs">${[['terms','Ketentuan pelanggan'],['sku','Kebijakan SKU'],['playbook','Playbook provinsi'],['rules','Matriks wewenang'],['prices','Price book']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-go="policy" data-p="${k}">${l}</button>`).join('')}</div>
+  <div class="card tablewrap"><h2>${T[0]}</h2><table><tr>${T[2].map(k=>`<th>${COLS[k]||k}</th>`).join('')}${tab==='prices'?['PB-A','PB-B','PB-C','PB-W'].map(p=>`<th class="n">${p}</th>`).join('')+(isMgr()?'<th class="n">Harga dasar</th>':''):''}${T[3].length?'<th></th>':''}</tr>
+  ${T[1].map(r=>`<tr>${T[2].map(k=>`<td>${fmt(k,r[k])}</td>`).join('')}${tab==='prices'?['PB-A','PB-B','PB-C','PB-W'].map(p=>`<td class="n">${rp(r.list[p])}</td>`).join('')+(isMgr()?`<td class="n">${rp(r.floor)}</td>`:''):''}${T[3].length?`<td><button class="btn sm" data-act="editPolicy" data-coll="${coll}" data-id="${r.id}" data-fields="${T[3].join(',')}">Minta perubahan</button></td>`:''}</tr>`).join('')}
+  </table>${tab==='prices'?'<p class="small muted">Tidak ada field harga pokok, landed cost atau rabat di aplikasi ini (aturan A2).</p>':''}</div>`;
+}
+function vAbout(){
+  return header('Tentang prototipe ini', 'Aplikasi Penjualan dan Distribusi SAKA, dibuat dari Build Instructions v1.0 (12 Des 2026)') + `
+  <div class="grid g2"><div class="card"><h2>Apa ini</h2>
+  <p>Prototipe yang bisa diklik dari lima workspace dalam spesifikasi, berjalan di browser dengan data demo. Prototipe ini menunjukkan alur dan kontrol yang harus diwujudkan oleh build Salesforce, agar pengguna SAKA bisa mencobanya sebelum fase 1.</p>
+  <p>Data hanya disimpan di browser ini. Gunakan <b>Atur ulang data demo</b> di kiri bawah untuk mulai dari awal. Panggilan ERP (INT-04, INT-05, INT-06) disimulasikan.</p>
+  <h2 class="mtop">Coba skenario ini</h2><ol class="small">
+    <li><b>UAT-01</b>: buka Kotak masuk WhatsApp, "Buat order dari percakapan" untuk UD Bangun Jaya, lalu ajukan. Order ditahan kredit; ganti peran ke Manajer Keuangan (Kredit) dan lepaskan di Meja kerja kredit.</li>
+    <li><b>Penjaga harga</b>: di sebuah order, isi diskon melebihi batas (kuning, APR-01 ke Manajer Penjualan Cabang) atau di bawah harga dasar (merah, APR-02 dengan rasio akresi, dua penyetuju).</li>
+    <li><b>UAT-02</b>: Proyek → Hitung untuk Perumahan Grand Batakan, ajukan APR-03 dan APR-05, lalu coba Tandai Menang sebelum dan sesudah persetujuan kredit.</li>
+    <li><b>UAT-04</b>: Hari ini → + Toko baru, lalu setujui APR-06 sebagai Manajer Penjualan Cabang dan Manajer Keuangan (Kredit).</li>
+    <li><b>UAT-08</b>: buka order yang sudah dikirim dan tekan "Kirim ulang ke ERP": tetap hanya ada satu order ERP.</li>
+    <li><b>Persetujuan sendiri</b>: sebagai Manajer Penjualan Cabang, buat order berdiskon sendiri; persetujuannya dialihkan melewati Anda.</li>
+  </ol></div>
+  <div class="card"><h2>Cakupan spesifikasi</h2><table class="small">
+    <tr><td>Aplikasi penjualan lapangan</td><td>SCR-01 Hari ini, SCR-02 Kartu toko, SCR-03 Kunjungan 7 langkah, SCR-04 Order, SCR-05 Penagihan, SCR-06 Toko baru, SCR-07 Skor saya, SCR-08 Persetujuan</td></tr>
+    <tr><td>Desk order dan layanan</td><td>Satu buku order, antrean pengecualian, kotak masuk WhatsApp dengan buat order dan buat kasus, kasus dengan tanda sengketa dan akar masalah</td></tr>
+    <tr><td>Key account dan proyek</td><td>Proyek, gerbang struktur kredit sebelum Menang (FLW-12), kalkulator akresi (APX-01)</td></tr>
+    <tr><td>Meja kerja kredit</td><td>Antrean pelepasan tahanan, permintaan limit, daftar pantauan, umur piutang, kuitansi</td></tr>
+    <tr><td>Kokpit manajemen</td><td>Baseline ROE, band margin, playbook provinsi, persetujuan, log perubahan</td></tr>
+    <tr><td>Aturan yang ditunjukkan</td><td>A2 tanpa data biaya, A3 pilar kebijakan sebagai data, A4 satu buku order, A5 matriks wewenang sebagai data, A8 kirim sekali, A9 layar lapangan berbahasa Indonesia</td></tr>
+    <tr><td>Tidak ada di prototipe</td><td>Integrasi ERP dan WhatsApp sungguhan, sinkronisasi offline, model keamanan Salesforce, dashboard dari lapisan laporan</td></tr>
+  </table></div></div>`;
+}
+
+/* ---------- LANDING PAGE AND ROLE INTRO ----------
+   Content follows the 5 critical processes one-pager and the user guide (Panduan Pengguna). */
+const LAYERS = [
+  {n:1, name:'Strategi dan perencanaan', d:'Segmen, rute ke pasar, kebijakan harga, rencana akun, S&OP'},
+  {n:2, name:'Membangun hubungan', d:'Rencana kunjungan, cross-selling, key account, toko baru'},
+  {n:3, name:'Transaksi', d:'Penawaran dan order, kredit dan penagihan, isi ulang stok, pengiriman'},
+  {n:4, name:'Layanan', d:'Order ulang mandiri, pertanyaan dan keluhan, dukungan teknis'},
+  {n:5, name:'Pendukung', d:'Insentif, master data, persetujuan, pemasok dan rabat'},
+];
+const ROE_AREAS = {
+  price:{t:'Harga dan diskon', f:'Margin bersih turun dari 8,12% ke 7,63%'},
+  credit:{t:'Kredit', f:'Piutang Rp 30,2 miliar'},
+  stock:{t:'Stok', f:'Persediaan Rp 28,9 miliar'},
+  cross:{t:'Cross-selling', f:'Kunjungan sama, order lebih besar'},
+  rtm:{t:'Rute ke pasar', f:'Peran dan tahap berbeda per provinsi: Bali, NTB, NTT'},
+  incent:{t:'Insentif', f:'Biaya naik 60% sementara penjualan naik 41%'},
+};
+const VLABEL = id => (VIEWS.find(v=>v.id===id)||{}).label || id;
+const ROLE_INFO = {
+  SP:{icon:'🛵', group:'Lapangan', goal:"Penjualan rute +15% vs tahun lalu", levers:["Tawarkan 1 lini baru di setiap kunjungan: kunjungan sama, truk sama, order lebih besar.", "Aktifkan toko baru dan datangi lagi toko yang mulai tidak aktif.", "Naikkan order ulang dari keranjang biasa toko, dan tutup rak yang kosong."], guard:"Jual di band Hijau dan tagih tepat waktu. Toko ditahan tetap bisa dilayani dengan bayar tunai atau QRIS saat kirim.", tag:'Kunjungan toko, order, penagihan dan cross-selling dari satu layar HP.',
+    why:'Anda adalah wajah SAKA di toko. Setiap kunjungan adalah kesempatan untuk menjual lini baru dengan truk yang sama, menjaga harga tetap di band aman, dan menagih piutang tepat waktu. Tiga hal itu langsung menggerakkan ROE perusahaan.',
+    layers:[2,3,5], start:'today', menus:['today','shops','scorecard'],
+    procs:[
+      {l:2, n:'Rencana kunjungan dan rutinitas di toko', d:'Rute harian mengikuti frekuensi kunjungan per segmen dan tier toko. Setiap kunjungan mengikuti 7 langkah yang sama, target di bawah 2 menit.'},
+      {l:2, n:'Cross-selling', star:1, d:'Tawarkan satu lini baru di setiap kunjungan. Aplikasi memilih lini dengan margin terbaik yang belum dibeli toko itu.'},
+      {l:2, n:'Toko baru dan win-back', d:'Daftarkan toko baru dengan dokumen dan 5 pertanyaan sensus (APR-06). Datangi lagi toko yang mulai tidak aktif.'},
+      {l:3, n:'Order dan harga', d:'Order terisi dari keranjang biasa toko. Warna band di setiap baris menunjukkan apakah harga aman: Hijau, Kuning atau Merah.'},
+      {l:3, n:'Penagihan', d:'Catat pembayaran Cash, Transfer, Giro atau QRIS saat kunjungan. Setorannya dicek tim kredit di hari yang sama.'},
+      {l:5, n:'Insentif', d:'6 KPI berbobot, dipimpin pertumbuhan: pertumbuhan penjualan 25%, lini per toko 20%, toko baru dan win-back 15%, margin vs target 20% (batas bawah), hari piutang 10%, kepatuhan rencana kunjungan 10%. Insentif ditahan bila ada tunggakan lebih dari 30 hari di rute Anda.'},
+    ],
+    roe:['cross','price','credit'],
+    how:['Check-in saat tiba di toko. Lokasi dicatat; lebih dari 300 m dari toko akan ditandai.','Cek stok lini kunci dan catat barang yang kosong di rak.','Buka order ulang dari keranjang biasa toko.','Tawarkan 1 lini baru, lalu catat Diterima atau Ditolak beserta alasannya.','Tagih: isi jumlah dan metode pembayaran.','Catat harga pesaing yang Anda lihat.','Tulis tindakan untuk kunjungan berikut, lalu Selesai.'],
+    approvals:'Diskon di atas batas toko (Kuning) menunggu Manajer Penjualan Cabang (APR-01, 8 jam). Di bawah harga dasar (Merah) menunggu Kepala Penjualan lalu Direktur Komersial (APR-02). Toko baru disetujui Manajer Penjualan Cabang lalu Manajer Keuangan (Kredit) (APR-06).',
+    habits:['Check-in di setiap toko','Tawarkan 1 lini baru','Tagih tunggakan']},
+  BSM:{icon:'🧭', group:'Lapangan', goal:"Penjualan cabang +15% vs tahun lalu", levers:["Putuskan diskon dalam 8 jam agar order tidak tertunda.", "Dorong tingkat penerimaan lini baru di tim Anda.", "Setujui toko baru yang layak dengan cepat, dan arahkan win-back toko tidak aktif."], guard:"Diskon hanya bila menambah volume, dan tetap di atas harga dasar.", tag:'Menyetujui diskon dan toko baru, dan menjaga disiplin rute tim.',
+    why:'Anda menjaga agar tim lapangan menjual dengan harga yang benar dan mengunjungi toko yang tepat. Keputusan Anda yang cepat membuat order tidak tertahan, dan keputusan yang disiplin menjaga margin.',
+    layers:[2,5], start:'approvals', menus:['approvals','today','shops','scorecard'],
+    procs:[
+      {l:2, n:'Rencana kunjungan dan disiplin rute', d:'Pastikan setiap tenaga penjual mengikuti rute dan frekuensi kunjungan sesuai tier toko. Pantau kepatuhan rencana kunjungan di Skor.'},
+      {l:2, n:'Cross-selling', star:1, d:'Dorong tim menawarkan satu lini baru di setiap kunjungan, dan cek tingkat penerimaannya.'},
+      {l:2, n:'Toko baru dan win-back', d:'Anda penyetuju pertama untuk toko baru (APR-06). Cek dokumen, usulan segmen dan tier, dan lokasi GPS.'},
+      {l:5, n:'Persetujuan dan tata kelola', d:'Setujui atau tolak diskon di atas batas toko (APR-01) dalam 8 jam. Lewat batas waktu, otomatis naik ke Kepala Penjualan.'},
+    ],
+    roe:['price','cross','credit'],
+    how:['Lihat angka di menu Persetujuan: jumlah permintaan yang menunggu Anda.','Buka tab "Menunggu saya".','Baca alasan diskon, toko dan nomor ordernya.','Setujui atau Tolak. Keputusan tercatat di riwayat order.','Cek toko dengan status Diawasi atau Ditahan di Toko saya, dan arahkan tim untuk menagih.'],
+    approvals:'Anda menyetujui APR-01 (diskon di atas batas, 8 jam) dan APR-06 (toko baru, langkah pertama). Tidak ada yang bisa menyetujui permintaannya sendiri: order berdiskon yang Anda buat sendiri otomatis diteruskan ke Kepala Penjualan.',
+    habits:['Kosongkan "Menunggu saya" dalam 8 jam','Cek toko Diawasi dan Ditahan','Pantau skor tim']},
+  ADM:{icon:'🎧', group:'Desk order dan layanan', goal:"Tidak ada order yang hilang", levers:["Ubah setiap chat WhatsApp menjadi order pada hari yang sama.", "Tawarkan lini pelengkap saat input order telepon dan WhatsApp.", "Catat penjualan hilang karena stok kosong agar bisa dikejar."], guard:"Harga dan kredit dicek otomatis. Tindak lanjuti tab Pengecualian hari itu juga agar penjualan tidak tertahan.", tag:'Satu buku order untuk telepon, WhatsApp dan kunjungan; keluhan tercatat sampai selesai.',
+    why:'Semua order dari semua saluran lewat di meja Anda. Order yang cepat, benar harganya dan tidak dobel ke ERP, serta keluhan yang ditutup dengan akar masalah, membuat toko tetap setia.',
+    layers:[3,4], start:'desk', menus:['desk','whatsapp','cases'],
+    procs:[
+      {l:3, n:'Penawaran, harga dan input order', d:'Order dari telepon, WhatsApp, kunjungan dan portal masuk ke satu buku order. Aplikasi cek harga, kredit, stok dan minimum drop sebelum dikirim ke ERP.'},
+      {l:3, n:'Pengiriman, invoice dan retur', d:'Pantau nomor ERP dan tanggal janji kirim. Retur di atas batas desk perlu Kepala Penjualan dan Direktur Keuangan (APR-07).'},
+      {l:4, n:'Order ulang mandiri', d:'Pelanggan memesan lewat WhatsApp. Ubah chat menjadi draft order dari keranjang biasa toko.'},
+      {l:4, n:'Pertanyaan dan keluhan', d:'Setiap pertanyaan, keluhan, retur dan sengketa menjadi kasus. Invoice yang disengketakan ditandai agar tidak ditagih dulu.'},
+    ],
+    roe:['price','credit'],
+    how:['Buka Kotak masuk WhatsApp dan pilih percakapan yang menunggu.','Buat order dari percakapan, cek, lalu Ajukan order.','Buka Buku order, tab Pengecualian: tindak lanjuti order yang ditahan karena kredit atau harga.','Kirim ulang ke ERP aman ditekan: satu order hanya menjadi satu order ERP.','Catat keluhan sebagai kasus, dan isi akar masalah saat menutup.'],
+    approvals:'Order yang melebihi kredit tersedia otomatis ditahan dan menunggu Manajer Keuangan (Kredit) (APR-04). Retur besar perlu APR-07. Anda tidak menyetujui, tetapi memastikan setiap pengecualian ditindaklanjuti.',
+    habits:['Jawab WhatsApp jadi order','Bersihkan tab Pengecualian','Tutup kasus dengan akar masalah']},
+  KAM:{icon:'🏗️', group:'Key account dan proyek', goal:"Proyek menang yang akretif", levers:["Kejar proyek perumahan, gudang dan pemerintah per provinsi.", "Susun termin, uang muka dan jaminan agar proyek lolos 27%.", "Ajukan APR-03 dan APR-05 sejak awal supaya bisa menang lebih cepat."], guard:"Akresi ≥ 27% berarti proyek ini menumbuhkan penjualan dan menaikkan ROE.", tag:'Proyek besar hanya dimenangkan bila menaikkan ROE dan struktur kreditnya disetujui.',
+    why:'Proyek dan key account membawa volume besar, tetapi juga termin panjang dan stok khusus. Tugas Anda adalah memastikan setiap proyek yang dimenangkan benar-benar menaikkan ROE, bukan hanya penjualan.',
+    layers:[1,2], start:'projects', menus:['projects','calculator','approvals'],
+    procs:[
+      {l:1, n:'Rencana akun dan target margin', d:'Setiap key account punya rencana tahunan dengan target margin dan lini.'},
+      {l:2, n:'Key account dan proyek', d:'Kelola pipeline proyek: nilai, termin, hari stok dan struktur kredit.'},
+      {l:2, n:'Harga khusus dan struktur kredit', d:'Ajukan harga khusus proyek (APR-03) dan limit atau termin di atas standar (APR-05) sebelum menawar final.'},
+    ],
+    roe:['price','credit','stock'],
+    how:['Lihat daftar proyek: nilai, termin, hasil akresi dan status struktur kredit.','Tekan Hitung untuk membuka kalkulator akresi.','Ubah termin, hari stok atau uang muka sampai rasio akresi di atas 27%.','Ajukan APR-03 dan APR-05.','Tandai Menang, hanya setelah struktur kredit berstatus Disetujui.'],
+    approvals:'Rasio akresi ≥ 27% Lolos (persetujuan normal). 14–27% Dilutif: perlu CEO dan rencana perbaikan bertanggal. < 14% Tolak: ubah harga, termin atau uang muka. APR-03 ke Kepala Penjualan lalu Direktur Komersial; APR-05 ke Manajer Keuangan (Kredit) lalu Direktur Keuangan.',
+    habits:['Hitung akresi sebelum menawar','Ajukan APR-03 dan APR-05','Tandai Menang setelah kredit OK']},
+  HOS:{icon:'📈', group:'Key account dan proyek', goal:"Penjualan total +15% dengan margin di target", levers:["Tetapkan target pertumbuhan per segmen, cabang dan key account.", "Putuskan harga khusus dan proyek dengan cepat, memakai kalkulator akresi.", "Pantau sumber pertumbuhan di Kokpit pertumbuhan setiap minggu."], guard:"Pertumbuhan dihitung bila margin di atas target dan akresi ≥ 27%.", tag:'Memiliki rencana akun dan target margin, dan memutuskan harga di bawah dasar.',
+    why:'Anda memegang target margin seluruh tim penjualan. Anda yang memutuskan kapan harga boleh turun di bawah dasar, harga khusus proyek, dan retur besar, sehingga pertumbuhan tidak dibeli dengan margin.',
+    layers:[1,2,5], start:'approvals', menus:['approvals','projects','calculator','cockpit'],
+    procs:[
+      {l:1, n:'Rencana akun dan target margin', d:'Tetapkan target margin per segmen dan per key account, dan pantau buku order per band di Kokpit pertumbuhan.'},
+      {l:2, n:'Key account dan proyek', d:'Tinjau proyek dengan kalkulator akresi sebelum harga khusus disetujui.'},
+      {l:5, n:'Persetujuan dan tata kelola', d:'Penyetuju pertama APR-02 (di bawah harga dasar), APR-03 (harga proyek), APR-07 (retur besar) dan APR-09 (perubahan tier atau segmen). Eskalasi APR-01 yang lewat 8 jam masuk ke Anda.'},
+    ],
+    roe:['price','cross','incent'],
+    how:['Buka Persetujuan, tab "Menunggu saya".','Untuk APR-02, cek rasio akresi dan alasan diskon sebelum memutuskan.','Untuk proyek, buka Proyek lalu Hitung untuk melihat dampak ROE.','Pantau band Hijau, Kuning dan Merah di Kokpit pertumbuhan setiap minggu.'],
+    approvals:'APR-02 dan APR-03 lanjut ke Direktur Komersial setelah Anda. APR-07 lanjut ke Direktur Keuangan. Permintaan yang Anda ajukan sendiri tidak bisa Anda setujui.',
+    habits:['Putuskan APR-02 dalam 8 jam','Cek akresi setiap proyek','Pantau band margin tim']},
+  FMC:{icon:'💳', group:'Keuangan', goal:"Kredit yang memungkinkan penjualan", levers:["Lepas tahanan kredit dalam 2 jam: setiap jam tertahan adalah penjualan tertunda.", "Usulkan kenaikan limit untuk pembayar baik yang mendekati batas.", "Beri jalan tetap jual untuk toko ditahan: tunai, QRIS atau bayar sebagian."], guard:"Tagih tunggakan dan beri termin panjang hanya bila akretif.", tag:'Melepas order yang tertahan dengan cepat, tanpa membeli pertumbuhan dengan termin panjang.',
+    why:'Piutang adalah modal terbesar SAKA. Anda menjaga agar kredit diberikan ke toko yang tepat, order yang tertahan dilepas cepat, dan tunggakan ditagih sebelum menjadi masalah.',
+    layers:[3], start:'credit', menus:['credit','approvals'],
+    procs:[
+      {l:3, n:'Kontrol kredit dan penagihan', star:1, d:'Putuskan pelepasan tahanan kredit (APR-04) dalam 2 jam; lewat batas naik ke Direktur Keuangan. Atur status toko Lancar, Diawasi atau Ditahan.'},
+      {l:3, n:'Limit dan termin', d:'Tinjau permintaan limit atau termin di atas standar (APR-05) sebelum diteruskan ke Direktur Keuangan.'},
+      {l:3, n:'Kredit untuk toko baru', d:'Penyetuju kedua untuk toko baru (APR-06), setelah Manajer Penjualan Cabang.'},
+      {l:3, n:'Penagihan tercatat', d:'Pembayaran dari lapangan dicek setorannya di hari yang sama.'},
+    ],
+    roe:['credit'],
+    how:['Lihat umur piutang: belum jatuh tempo, 1–30, 31–60, 61–90 hari.','Kerjakan antrean pelepasan tahanan (APR-04), urut dari nilai terbesar.','Tinjau permintaan limit dan termin (APR-05).','Perbarui daftar pantauan: Lancar, Diawasi atau Ditahan.','Cocokkan penagihan tercatat dengan setoran hari ini.'],
+    approvals:'Anda menyetujui APR-04 (2 jam, lalu naik ke Direktur Keuangan), APR-05 (langkah pertama) dan APR-06 (langkah kedua). Hanya tim kredit yang bisa mengubah status kredit toko.',
+    habits:['Lepas tahanan dalam 2 jam','Perbarui daftar pantauan','Cek setoran hari ini']},
+  CD:{icon:'🎯', group:'Manajemen', goal:"Pertumbuhan per segmen, saluran dan provinsi", levers:["Tentukan provinsi dan segmen tempat SAKA tumbuh, beserta rute ke pasarnya.", "Price book yang memenangkan volume di band Hijau.", "Jadikan cross-selling mesin pertumbuhan utama."], guard:"Setiap kebijakan harga dan provinsi baru harus akretif: ROE ≥ 27%.", tag:'Memiliki segmen, rute ke pasar dan kebijakan harga.',
+    why:'Anda menentukan di mana dan bagaimana SAKA bersaing: segmen mana dilayani lewat rute, desk atau proyek, price book per tier, dan batas diskon. Kebijakan ini disimpan sebagai data, jadi bisa diubah tanpa coding.',
+    layers:[1,5], start:'cockpit', menus:['cockpit','policy','approvals'],
+    procs:[
+      {l:1, n:'Segmen dan rute ke pasar', star:1, d:'Tetapkan peran dan tahap setiap provinsi (Bali, NTB, NTT), saluran per segmen, dan plafon investasi (APR-10 bersama CEO).'},
+      {l:1, n:'Kebijakan harga dan diskon', star:1, d:'Price book per segmen dan tier, diskon maksimal, dan harga dasar. Harga pokok dan rabat tidak pernah tampil di aplikasi.'},
+      {l:5, n:'Persetujuan dan tata kelola', d:'Penyetuju terakhir APR-02 dan APR-03. Perubahan price book dan master data perlu dua orang (APR-08: Anda dan Direktur Keuangan).'},
+    ],
+    roe:['price','rtm','cross'],
+    how:['Buka Kokpit pertumbuhan: margin, ROE dan buku order per band dan provinsi.','Cek Kontrol: persetujuan tertunda, order tertahan, penjualan hilang.','Buka Pilar kebijakan untuk melihat ketentuan pelanggan, kebijakan SKU, playbook provinsi dan price book.','Tekan "Minta perubahan" untuk mengubah kebijakan; berlaku setelah APR-08.'],
+    approvals:'Anda menyetujui APR-02, APR-03 (langkah kedua), APR-08 (langkah pertama) dan APR-10 (bersama CEO).',
+    habits:['Pantau band dan ROE','Putuskan persetujuan tepat waktu','Ubah kebijakan lewat Pilar kebijakan']},
+  FD:{icon:'🏦', group:'Manajemen', goal:"Modal kerja yang mendanai pertumbuhan", levers:["Pastikan modal kerja cukup untuk target pertumbuhan.", "Percepat keputusan kredit dan eskalasi.", "Pantau biaya vs penjualan: biaya +60% sementara penjualan +41%."], guard:"Pertumbuhan harus akretif: tambahan laba ÷ tambahan modal ≥ 27%.", tag:'Memiliki master data dan tata kelola persetujuan, dan menjadi eskalasi kredit.',
+    why:'Anda menjaga agar data dan aturan tetap benar: master data pelanggan dan produk, matriks wewenang, dan jejak setiap perubahan. Anda juga tingkat terakhir untuk kredit dan retur besar.',
+    layers:[3,5], start:'cockpit', menus:['cockpit','approvals','credit','policy'],
+    procs:[
+      {l:5, n:'Master data', d:'Kode ERP pelanggan dan produk, price book dan data bank hanya berubah lewat APR-08 (dua orang).'},
+      {l:5, n:'Persetujuan dan tata kelola', d:'Matriks wewenang tersimpan sebagai data. Setiap persetujuan dan perubahan tercatat di log perubahan: siapa, kapan, apa.'},
+      {l:3, n:'Kontrol kredit', d:'Eskalasi APR-04 yang lewat 2 jam, langkah kedua APR-05 (limit dan termin) dan APR-07 (retur besar).'},
+    ],
+    roe:['credit','stock'],
+    how:['Buka Kokpit pertumbuhan: hari piutang, hari stok dan hari hutang.','Buka Persetujuan, tab "Menunggu saya".','Cek Meja kerja kredit untuk tahanan yang lewat batas waktu.','Tinjau log perubahan di Kokpit pertumbuhan.'],
+    approvals:'Anda menyetujui APR-05 dan APR-07 (langkah kedua), APR-08 (langkah kedua, dua orang) dan eskalasi APR-04.',
+    habits:['Pantau hari piutang dan stok','Putuskan eskalasi kredit','Tinjau log perubahan']},
+  CEO:{icon:'🏛️', group:'Manajemen', goal:"Penjualan tumbuh, ROE tetap ≥ 27%", levers:["Tetapkan target pertumbuhan dan dari mana asalnya: lini baru, toko baru, proyek, provinsi.", "Bayar insentif untuk pertumbuhan yang akretif.", "Putuskan cepat pengecualian besar dan proyek dilutif."], guard:"ROE sebelum pajak 27,3% adalah pagar: pertumbuhan yang menurunkannya perlu rencana perbaikan bertanggal.", tag:'Melihat ROE secara menyeluruh, memiliki insentif, dan memutuskan transaksi dilutif.',
+    why:'ROE sebelum pajak SAKA 27,3% (Jan–Okt 2026). Anda memastikan harga, kredit, stok, cross-selling, rute ke pasar dan insentif bekerja bersama untuk menjaganya, dan memutuskan pengecualian besar.',
+    layers:[1,5], start:'cockpit', menus:['cockpit','approvals','policy'],
+    procs:[
+      {l:5, n:'Insentif', star:1, d:'Bersama Keuangan dan HR. Insentif dikaitkan dengan margin, lini per toko dan hari piutang, bukan hanya volume.'},
+      {l:1, n:'Strategi dan rute ke pasar', d:'Bersama Direktur Komersial memutuskan investasi provinsi dan gerbang tahap (APR-10).'},
+      {l:5, n:'Persetujuan besar', d:'Proyek dilutif (akresi 14–27%) perlu keputusan Anda dan rencana perbaikan bertanggal. Eskalasi akhir untuk APR-07.'},
+    ],
+    roe:['incent','price','credit','stock'],
+    how:['Buka Kokpit pertumbuhan untuk angka dasar, band margin dan provinsi.','Cek Kontrol: persetujuan tertunda dan order tertahan.','Buka Persetujuan untuk keputusan yang menunggu Anda.'],
+    approvals:'Anda menyetujui APR-10 (langkah kedua), proyek dilutif, dan eskalasi APR-07.',
+    habits:['Pantau ROE dan band margin','Putuskan persetujuan tepat waktu','Tinjau insentif vs margin']},
+};
+const ROLE_GROUPS = ['Lapangan','Desk order dan layanan','Key account dan proyek','Keuangan','Manajemen'];
+
+function layerStrip(hit){
+  return `<div class="layers">${LAYERS.map(L=>`<div class="layer ${hit? (hit.includes(L.n)?'hit':'dim') : ''}"><div class="no">LAPISAN ${L.n}</div><div class="nm">${L.name}</div><div class="ds">${L.d}</div></div>`).join('')}</div>`;
+}
+function flowSteps(on){
+  return `<div class="flowsteps">${['Pilih peran','Pahami proses bisnisnya','Masuk ke aplikasi'].map((s,i)=>`<div class="${i===on?'on':''}"><i>${i+1}</i>${s}</div>`).join('')}</div>`;
+}
+function lpTop(right=''){ return `<div class="lp-top"><b>S</b><div>SAKA<small>Penjualan dan Distribusi · prototipe dengan data demo</small></div><div class="sp"></div>${right}</div>`; }
+
+function vWelcome(){
+  return `<div class="lp">${lpTop(`<button class="btn" data-go="about">Tentang prototipe ini</button>`)}
+  <div class="hero">
+    <h1>Tumbuhkan penjualan SAKA, dan pastikan setiap rupiah pertumbuhan tetap menaikkan ROE.</h1>
+    <p>PT SAKA Niagasukses Abadi, Denpasar. Tujuan aplikasi ini adalah pertumbuhan penjualan: lebih banyak lini per toko, lebih banyak toko, proyek dan provinsi. ROE adalah pagarnya: pertumbuhan harus akretif, ROE tetap ≥ 27%. Prototipe ini menunjukkan bagaimana lima proses kritis mendukung itu setiap hari. Pilih peran Anda; kami jelaskan dulu proses bisnisnya, lalu Anda masuk ke aplikasi sebagai peran itu.</p>
+    ${flowSteps(0)}
+  </div>
+  <h2 class="sec">Lima lapisan proses kritis</h2>
+  <p class="secsub">Setiap peran memiliki bagian dari lapisan ini. Ukuran utamanya pertumbuhan penjualan; ROE menjadi pagar agar pertumbuhan itu tetap akretif.</p>
+  ${layerStrip()}
+  <h2 class="sec">Pilih peran Anda</h2>
+  <p class="secsub">Sembilan peran demo, masing-masing dengan nama dan menu awalnya sendiri.</p>
+  ${ROLE_GROUPS.map(g=>`<div class="rgroup"><div class="gl">${g}</div><div class="rcards">${ROLES.filter(r=>ROLE_INFO[r.id].group===g).map(r=>{const I=ROLE_INFO[r.id]; return `<button class="rcard" data-go="peran" data-p="${r.id}"><span class="ic">${I.icon}</span><span class="rn">${r.role}</span><span class="pn">${r.name}</span><span class="tg">${I.tag}</span><span class="go">Lihat proses bisnisnya →</span></button>`;}).join('')}</div></div>`).join('')}
+  <p class="lp-note">Pembelian (isi ulang stok, S&OP, pemasok dan rabat) dan logistik (pengiriman) berjalan di ERP dan tidak diperagakan di prototipe ini. Semua data adalah data demo dan tersimpan hanya di browser Anda.</p>
+  </div>`;
+}
+
+function vRoleIntro(id){
+  const r = ROLES.find(x=>x.id===id); if (!r) return vWelcome();
+  const I = ROLE_INFO[id];
+  return `<div class="lp">${lpTop(`<button class="btn" data-go="welcome">← Ganti peran</button>`)}
+  <div class="ri-head"><span class="ic">${I.icon}</span><div><h1>${r.role}</h1><p>${r.name} · ${I.tag}</p></div></div>
+  ${flowSteps(1).replace('flowsteps','flowsteps" style="margin:0 0 18px')}
+  <div class="grid g2" style="margin-bottom:14px">
+    <div class="card growcard"><h2>📈 Cara Anda menumbuhkan penjualan</h2><div class="goal">Target: <b>${I.goal}</b></div><ol class="how">${I.levers.map(x=>`<li>${x}</li>`).join('')}</ol></div>
+    <div class="card"><h2>Mengapa peran ini penting</h2><p style="margin:0 0 10px;line-height:1.55">${I.why}</p><div class="guard"><b>🛡️ Pagar ROE:</b> ${I.guard}</div></div>
+  </div>
+  <h2 class="sec" style="margin-top:6px">Lapisan proses yang Anda miliki</h2>
+  ${layerStrip(I.layers)}
+  <div class="grid g2">
+    <div class="card"><h2>Proses bisnis Anda</h2>
+      ${I.procs.map(p=>`<div class="proc"><div class="pt"><span class="lchip">L${p.l}</span>${p.n}${p.star?'<span class="star">★ Pengungkit kritis</span>':''}</div><div class="pd">${p.d}</div></div>`).join('')}
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h2>🛡️ Pagar ROE Anda</h2><p class="small muted" style="margin:-4px 0 10px">Tumbuh tanpa merusak area ini.</p><div class="grid g2">${I.roe.map(k=>`<div class="roe"><b>${ROE_AREAS[k].t}</b><span>${ROE_AREAS[k].f}</span></div>`).join('')}</div></div>
+      <div class="card"><h2>Persetujuan</h2><p class="small" style="margin:0;line-height:1.55">${I.approvals}</p></div>
+      <div class="card"><h2>Tiga kebiasaan harian</h2>${I.habits.map(h=>`<div class="habit"><i>✓</i>${h}</div>`).join('')}</div>
+    </div>
+  </div>
+  <div class="card mtop"><h2>Cara kerjanya di aplikasi</h2>
+    <div class="row" style="margin-bottom:10px"><span class="small muted">Menu Anda:</span><div class="menuchips">${I.menus.map(m=>`<span>${(VIEWS.find(v=>v.id===m)||{}).icon||''} ${VLABEL(m)}</span>`).join('')}</div></div>
+    <ol class="how">${I.how.map(s=>`<li>${s}</li>`).join('')}</ol>
+  </div>
+  <div class="enterbar"><button class="btn pri big" data-act="enterAs" data-id="${id}">Masuk ke aplikasi sebagai ${r.role} →</button><span class="small muted">Anda mulai di menu ${VLABEL(I.start)}. Peran bisa diganti kapan saja dari menu kiri.</span></div>
+  </div>`;
+}
+
+/* ---------- render & events ---------- */
+function render(){
+  const land = view==='welcome' || view==='peran';
+  document.body.classList.toggle('land', land);
+  if (land){ $('#main').innerHTML = view==='peran' ? vRoleIntro(param) : vWelcome(); document.title = 'SAKA Penjualan dan Distribusi'; return; }
+  renderSide();
+  const m = {today:vToday, shops:vShops, shop:()=>vShop(param), order:()=>vOrder(param), scorecard:vScorecard, desk:vDesk, whatsapp:vWhatsApp, cases:vCases, projects:vProjects, calculator:vCalculator, credit:vCredit, cockpit:vCockpit, approvals:vApprovals, policy:vPolicy, about:vAbout}[view] || vToday;
+  $('#main').innerHTML = m();
+  $('#side').classList.remove('open');
+}
+
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  const t = e.target.closest('[data-act]');
+  if (t && (!g || g.contains(t))) { if (t.classList.contains('modal-bg') && e.target!==t) return; act(t.dataset.act, t, e); e.stopPropagation(); return; }
+  if (g) go(g.dataset.go, g.dataset.p||'');
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.line != null){
+    const o = S.orders.find(x=>x.id===param); const l = o.lines[+el.dataset.line]; const f = el.dataset.f;
+    if (f==='qty') l.qty = Math.max(0, +el.value||0);
+    if (f==='disc'){ l.disc = Math.max(0, +el.value||0); l.net = Math.round(l.list*(1-l.disc/100)); if (l.disc>0 && !l.expiry) l.expiry = iso(addDays(30)); }
+    if (f==='reason') l.reason = el.value;
+    if (f==='expiry') l.expiry = el.value;
+    save(); render();
+  }
+  if (el.dataset.actChange==='setPay'){ const o = S.orders.find(x=>x.id===el.dataset.id); o.payment = el.value; save(); render(); return; }
+  if (el.dataset.actChange==='setCredit'){ const a = acc(el.dataset.id); a.status = el.value; log('OBJ-01', `Status kredit ${a.name} diubah menjadi ${tr(el.value)}`); save(); render(); }
+});
+
+function act(name, el){
+  const id = el.dataset.id;
+  switch(name){
+    case 'menu': $('#side').classList.toggle('open'); break;
+    case 'enterAs': S.me = id; save(); go(ROLE_INFO[id].start); toast('Masuk sebagai ' + me().role + ': ' + me().name); break;
+    case 'closeModal': closeModal(); VR = null; break;
+    case 'reset': modal(`<h3>Atur ulang data demo?</h3><p>Semua order, persetujuan dan perubahan yang Anda buat di browser ini akan dihapus.</p><div class="row"><button class="btn" data-act="closeModal">Batal</button><button class="btn pri" data-act="doReset">Atur ulang</button></div>`); break;
+    case 'doReset': try{ localStorage.removeItem('saka-proto-v2'); }catch(e){} S = seed(); seedOrders(S); save(); closeModal(); go('welcome'); render(); break;
+    case 'startVisit': startVisit(id); break;
+    case 'vrNext': vrNext(); break;
+    case 'gapRes': VR.gapId = el.dataset.g; VR.gapResult = el.dataset.r; renderVisit(); break;
+    case 'visitOrder': { const o = newOrder(VR.acc, 'Visit'); VR.orderId = o.id; closeModal(); const keep = VR; go('order', o.id); setTimeout(()=>{ VR = keep; toast('Kunjungan berjalan. Submit order lalu tekan "Lanjut kunjungan".'); showResume(); }, 50); break; }
+    case 'resumeVisit': $('#resume')?.remove(); vrCollect(); VR.step = 3; renderVisit(); break;
+    case 'newOrder': { const o = newOrder(el.dataset.acc, el.dataset.ch); if (el.dataset.pay) o.payment = el.dataset.pay; save(); go('order', o.id); break; }
+    case 'addLine': { const o = S.orders.find(x=>x.id===id); const p = $('#addProd').value; if (p){ o.lines.push(mkLine(p, 10, termsFor(acc(o.acc)))); save(); render(); } break; }
+    case 'rmLine': { const o = S.orders.find(x=>x.id===id); o.lines.splice(+el.dataset.i,1); save(); render(); break; }
+    case 'submitOrder': { const o = S.orders.find(x=>x.id===id); submitOrder(o); render(); toast(o.status==='On hold' ? `${o.id} ditahan: ${o.holds.map(h=>h.reason).join(', ')}. Persetujuan diminta.` : `${o.id} dirilis dan dikirim ke ERP sebagai ${o.erpNo}.`); if (VR) showResume(); break; }
+    case 'resend': { const o = S.orders.find(x=>x.id===id); o.log.push(`INT-06 kirim ulang dengan kunci ${o.id}: ERP menolak duplikat, tetap ${S.erpSent[o.id]}`); save(); render(); toast('ERP tetap hanya punya satu order: '+S.erpSent[o.id]); break; }
+    case 'approve': decide(id, true); break;
+    case 'reject': decide(id, false); break;
+    case 'collect': collectModal(el.dataset.acc); break;
+    case 'saveReceipt': { const amt = +$('#rc_amt').value; if (!amt){ toast('Masukkan jumlah.'); return; } const r = addReceipt(el.dataset.acc, amt, $('#rc_m').value, null, $('#rc_giro').value); save(); closeModal(); render(); toast(`Kuitansi ${r.id} tercatat.`); break; }
+    case 'newShop': newShopModal(); break;
+    case 'saveLead': saveLead(); break;
+    case 'deskNew': deskNewModal(); break;
+    case 'deskCreate': { closeModal(); const o = newOrder($('#dn_acc').value, 'Phone'); go('order', o.id); break; }
+    case 'waOrder': { const c = S.conversations.find(x=>x.id===id); const o = newOrder(c.acc, 'WhatsApp'); if (c.acc==='AC2' && !o.lines.some(l=>l.prod==='P3')){ o.lines.push(mkLine('P3', 5, termsFor(acc(c.acc)))); const gp = S.gaps.find(g=>g.id==='G4'); gp.status='Accepted'; } c.status='Done'; c.msgs.push({me:true, t:`Baik, order ${o.id} sedang kami proses.`}); save(); go('order', o.id); break; }
+    case 'waCase': { const c = S.conversations.find(x=>x.id===id); S.cases.unshift({id:'CS-'+(S.seqCase++), acc:c.acc, type:'Enquiry', category:'Other', severity:'Low', status:'Open', subject:c.msgs.slice(-1)[0].t, opened:iso(TODAY), rootCause:''}); c.status='Done'; save(); go('cases'); break; }
+    case 'waStatement': { const c = S.conversations.find(x=>x.id===id); const a = acc(c.acc); c.msgs.push({me:true, t:`Rekening koran ${a.name}: tagihan terbuka ${rp(a.exposure)}, jatuh tempo lewat ${rp(a.overdue)}.`}); save(); render(); break; }
+    case 'closeCase': modal(`<h3>Tutup ${id}</h3><div class="f"><label>Akar masalah (wajib saat menutup)</label><input id="rc_root" placeholder="mis. Pemasok kirim kurang"></div><div class="row"><button class="btn" data-act="closeModal">Batal</button><button class="btn pri" data-act="doCloseCase" data-id="${id}">Tutup kasus</button></div>`); break;
+    case 'doCloseCase': { const rc = $('#rc_root').value.trim(); if (!rc){ toast('Akar masalah wajib diisi untuk menutup kasus.'); return; } closeModal(); const c = S.cases.find(x=>x.id===id); c.status='Closed'; c.rootCause = rc; log('FLW-10', `${c.id} ditutup, akar masalah: ${rc}; post_delivery_survey dikirim`); save(); render(); break; }
+    case 'raiseLimit': { const a = acc(id); requestApproval('APR-05', a.id, `Kenaikan limit ${a.name}: ${rpM(a.limit)} → ${rpM(Math.round(a.limit*1.25))} (pembayar baik, pemakaian ${pct(a.exposure/a.limit*100,0)})`, {acc:a.id, newLimit:Math.round(a.limit*1.25)}); save(); render(); toast('Kenaikan limit diajukan (APR-05).'); break; }
+    case 'calc': { const r = accretion(readCalc()); $('#calcOut').innerHTML = calcResult(r, readCalc()); break; }
+    case 'calcSubmit': { const op = S.opps.find(x=>x.id===id); const r = accretion(readCalc()); op.accretion = +r.ratio.toFixed(1);
+      requestApproval('APR-03', op.id, `Harga khusus proyek untuk ${op.name}: akresi ${pct(r.ratio)} (${tr(r.result)})`, {opp:op.id, accretion:r.ratio});
+      requestApproval('APR-05', op.id, `Kredit proyek: termin ${op.terms} hari, ${tr(op.security)}, uang muka ${op.dp}% untuk ${op.name}`, {opp:op.id, accretion:r.ratio});
+      save(); $('#calcOut').innerHTML = calcResult(r, readCalc()) + '<div class="good mtop">APR-03 dan APR-05 diajukan. Lihat Persetujuan.</div>'; renderSide(); break; }
+    case 'markWon': { const op = S.opps.find(x=>x.id===id); if (!op.creditApproved){ toast('Diblokir: struktur kredit belum disetujui (FLW-12).'); return; } if (op.accretion!=null && op.accretion<ROE_FLOOR){ toast('Diblokir: akresi di bawah 14%.'); return; } op.stage='Won'; log('FLW-12', `${op.name} ditandai Menang`); save(); render(); break; }
+    case 'editPolicy': policyModal(el.dataset.coll, id, el.dataset.fields.split(',')); break;
+    case 'savePolicy': { const coll = el.dataset.coll; const fields = el.dataset.fields.split(','); const values = {}; fields.forEach(f=>values[f] = +$('#pf_'+f).value);
+      const tgt = S[coll].find(x=>x.id===id);
+      requestApproval('APR-08', id, `Ubah ${coll} ${tgt.segment?tr(tgt.segment)+' '+tgt.tier:tgt.category||tgt.province||tgt.id}: ${fields.map(f=>`${f} ${tgt[f]} → ${values[f]}`).join(', ')}`, {change:{coll, id, values}});
+      save(); closeModal(); render(); toast('Permintaan perubahan diajukan (APR-08, dua penyetuju).'); break; }
+  }
+}
+function showResume(){ if ($('#resume')) return; const b = document.createElement('button'); b.id='resume'; b.className='btn pri'; b.dataset.act='resumeVisit'; b.textContent='↩ Lanjut kunjungan'; Object.assign(b.style,{position:'fixed',right:'20px',bottom:'20px',zIndex:25,boxShadow:'0 6px 20px #0003'}); document.body.appendChild(b); }
+function calcResult(r, inp){ inp = inp || {}; return `${inp.sales?`<div class="tile" style="margin-bottom:12px"><div class="k">📈 Penjualan tambahan</div><div class="v" style="font-size:28px">${rpM(inp.sales)} / tahun</div></div>`:''}<div class="tile"><div class="k">🛡️ Rasio akresi (pagar ROE)</div><div class="v" style="font-size:34px">${isFinite(r.ratio)?pct(r.ratio):'∞'} ${statusPill(r.result)}</div></div>
+  <div class="kv mtop"><div>Tambahan laba</div><div>${rp(r.profit)}</div><div>Tambahan modal</div><div>${rp(r.capital)}</div></div>
+  <div class="${r.result==='Pass'?'good':r.result==='Dilutive'?'warn':'bad'} mtop">${r.result==='Pass'?'Tumbuh dan akretif: kejar, persetujuan normal.':r.result==='Dilutive'?'Tumbuh tapi dilutif: ubah struktur di bawah, atau perlu persetujuan CEO dan jalur bertanggal menuju 27%.':'Tumbuh tapi merusak ROE dalam struktur ini: ubah struktur di bawah agar bisa dikejar.'}</div>${r.result!=='Pass' && inp.sales ? pathToPass(inp) : ''}`; }
+function pathToPass(i){
+  const margin = i.pocket - i.cts - i.loss;
+  const maxTerms = Math.floor(margin/100*365/(ROE_PASS/100) - i.stockDays + PAYABLE_DAYS);
+  const needPocket = ROE_PASS/100 * (i.terms + i.stockDays - PAYABLE_DAYS)/365*100 + i.cts + i.loss;
+  const opts = [];
+  if (maxTerms >= 0) opts.push(`termin maks <b>${maxTerms} hari</b> (sekarang ${i.terms})`);
+  opts.push(`atau pocket margin ≥ <b>${pct(needPocket)}</b> (sekarang ${pct(i.pocket)})`);
+  if (i.stockDays > 0) opts.push(`atau kurangi hari stok khusus / minta uang muka untuk menurunkan modal`);
+  return `<div class="note mtop"><b>Jalan ke Lolos (≥ ${ROE_PASS}%):</b> ${opts.join(', ')}.</div>`;
+}
+function collectModal(accId){ const a = acc(accId); modal(`<h3>Terima pembayaran: ${esc(a.name)}</h3><p class="small muted">Nomor kuitansi otomatis: KW-${S.seqReceipt}. Jatuh tempo lewat ${rp(a.overdue)}.</p>
+  <div class="f"><label>Jumlah (Rp)</label><input id="rc_amt" type="number" value="${a.overdue||''}"></div><div class="f"><label>Metode</label><select id="rc_m"><option value="Cash">Tunai</option><option>Transfer</option><option>Giro</option><option>QRIS</option><option>Virtual account</option></select></div>
+  <div class="f"><label>No. giro / bank (bila giro)</label><input id="rc_giro" placeholder="mis. BCA 445120, jatuh tempo 30 Des"></div>
+  <div class="f"><label>Foto giro</label><input type="file" accept="image/*" capture="environment"></div>
+  <div class="row"><button class="btn" data-act="closeModal">Batal</button><button class="btn pri" data-act="saveReceipt" data-acc="${a.id}">Simpan kuitansi</button></div>`); }
+function newShopModal(){ modal(`<h3>Toko baru (SCR-06)</h3>
+  <div class="grid g2"><div class="f"><label>Nama toko</label><input id="ld_name" value="TB Praya Jaya"></div><div class="f"><label>Telepon</label><input id="ld_phone" value="+62 818-0544-2211"></div>
+  <div class="f"><label>Kota</label><input id="ld_city" value="Praya"></div><div class="f"><label>Provinsi</label><select id="ld_prov"><option>Bali</option><option selected>NTB</option><option>NTT</option><option>Kaltim</option></select></div>
+  <div class="f"><label>Usulan segmen</label><select id="ld_seg"><option value="Retail shop">Toko ritel</option><option value="Wholesaler">Grosir</option><option value="Contractor">Kontraktor</option></select></div><div class="f"><label>Usulan tier</label><select id="ld_tier"><option>B</option><option selected>C</option><option>D</option></select></div></div>
+  <div class="f"><label>Sensus (5 pertanyaan)</label><textarea id="ld_census" rows="3">Luas toko 60 m²; 2 karyawan; jual semen, cat, pipa; beli dari 3 pemasok; omzet ± Rp 150 jt/bulan</textarea></div>
+  <div class="f"><label>Dokumen</label><div class="small"><label><input type="checkbox" checked> KTP pemilik</label> &nbsp; <label><input type="checkbox" checked> NPWP</label> &nbsp; <label><input type="checkbox"> NIB</label> &nbsp; <label><input type="checkbox" checked> Foto toko</label></div></div>
+  <div class="note small">Lokasi GPS tercatat otomatis. Cek duplikat: nomor pajak, telepon dan lokasi.</div>
+  <div class="row mtop"><button class="btn" data-act="closeModal">Batal</button><button class="btn pri" data-act="saveLead">Ajukan (APR-06)</button></div>`); }
+function saveLead(){
+  const v = id => $('#'+id).value;
+  const dup = S.accounts.find(a=>a.phone===v('ld_phone') || a.name.toLowerCase()===v('ld_name').toLowerCase());
+  if (dup){ toast('Duplikat: '+dup.name+' sudah ada.'); return; }
+  const l = {id:'LD-'+(S.leads.length+1), name:v('ld_name'), phone:v('ld_phone'), city:v('ld_city'), province:v('ld_prov'), segment:v('ld_seg'), tier:v('ld_tier'), census:v('ld_census'), route: v('ld_prov')==='NTB'?'R-LOM1':'R-DPS1', status:'Pending'};
+  S.leads.push(l); requestApproval('APR-06', l.id, `Pelanggan baru ${l.name}, ${l.city} ${l.province}, usulan ${tr(l.segment)} ${l.tier}`, {lead:l.id});
+  save(); closeModal(); render(); toast('Aplikasi dikirim. Persetujuan APR-06 dalam 48 jam.');
+}
+function deskNewModal(){ modal(`<h3>Order telepon baru</h3><div class="f"><label>Pelanggan</label><select id="dn_acc">${S.accounts.map(a=>`<option value="${a.id}">${esc(a.name)} (${a.city})</option>`).join('')}</select></div>
+  <div class="row"><button class="btn" data-act="closeModal">Batal</button><button class="btn pri" data-act="deskCreate">Mulai dari keranjang biasa</button></div>`); }
+function policyModal(coll, id, fields){ const r = S[coll].find(x=>x.id===id); modal(`<h3>Minta perubahan (FLW-14)</h3><p class="small muted">Berlaku setelah disetujui dua orang (APR-08) dan mencatat versi baru.</p>
+  ${fields.map(f=>`<div class="f"><label>${f} (sekarang ${r[f]})</label><input id="pf_${f}" type="number" value="${r[f]}"></div>`).join('')}
+  <div class="row"><button class="btn" data-act="closeModal">Batal</button><button class="btn pri" data-act="savePolicy" data-coll="${coll}" data-id="${id}" data-fields="${fields.join(',')}">Ajukan persetujuan</button></div>`); }
+
+// expire overdue approvals per Authority_Rule__c (FLW-05 timers)
+function sweepExpiry(){
+  const now = Date.now();
+  for (const ap of S.approvals.filter(a=>a.status==='Pending' && new Date(a.deadline).getTime() < now)){
+    const r = S.rules.find(x=>x.id===ap.type);
+    if (r.expiry==='Escalate' && r.escalateTo && !ap.escalated){ ap.escalated = true; if (ap.stage===1) ap.first = r.escalateTo; else ap.second = r.escalateTo; ap.history.push({by:'system', act:'Batas waktu lewat; dieskalasi ke '+user(r.escalateTo).role}); ap.deadline = new Date(now + r.hours*3600e3).toISOString(); }
+    else if (r.expiry==='Reject'){ ap.status='Rejected'; ap.history.push({by:'system', act:'Batas waktu lewat; ditolak'}); onApprovalDone(ap,false); }
+  }
+}
+sweepExpiry(); save(); render();
+</script>
+</body>
+</html>
