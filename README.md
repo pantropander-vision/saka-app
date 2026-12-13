@@ -24,4 +24,4 @@ The custom domain `saka.zoeclouds.com` is attached to the `saka-app` worker on t
 
 ## Presentation
 
-`/presentation` serves the training presentation: the full presenter video, six section videos and the master deck (PowerPoint). The media files live in `presentation/` in this repo; the worker streams them from GitHub with the right content type and range support. The page source is `presentation/index.html`, embedded in `worker.js` as `B64P`.
+`/presentation` serves the training presentation: the full presenter video, six section videos and the master deck (PowerPoint). The media files live in `presentation/` in this repo; the worker fetches each file from GitHub once, keeps it in Cloudflare's edge cache (caches.default, keyed by MEDIA_REF) and serves seeking (Range) from there. After changing media, push it and update MEDIA_REF in worker.js to the new commit. The page source is `presentation/index.html`, embedded in `worker.js` as `B64P`.
