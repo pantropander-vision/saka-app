@@ -21,3 +21,7 @@ Open `index.html` in a browser. No build step, no server needed.
 4. Check https://saka.zoeclouds.com/?v=<n> (the query string skips the 5-minute cache).
 
 The custom domain `saka.zoeclouds.com` is attached to the `saka-app` worker on the `zoeclouds.com` zone.
+
+## Presentation
+
+`/presentation` serves the training presentation: the full presenter video, six section videos and the master deck (PowerPoint). The media files live in `presentation/` in this repo; the worker streams them from GitHub with the right content type and range support. The page source is `presentation/index.html`, embedded in `worker.js` as `B64P`.
