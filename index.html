@@ -532,6 +532,7 @@ const me = () => user(S.me);
 const isMgr = () => MANAGERS.includes(S.me);
 const fmtDate = d => d ? new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}) : '–';
 const fmtDT = d => d ? new Date(d).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '–';
+const lsVal = l => l.value || l.qty*(prod(l.prod).list['PB-B']||0);
 function termsFor(a, s=S){ return s.terms.find(t=>t.segment===a.segment && t.tier===a.tier) || s.terms[2]; }
 function playbookFor(a){ return S.playbooks.find(p=>p.province===a.province); }
 function orderTotal(o){ return o.lines.reduce((s,l)=>s + l.net*l.qty, 0); }
@@ -652,7 +653,7 @@ function submitOrder(o){
       const short = l.qty - have;
       const alt = Object.entries(S.stock).find(([d,s])=>d!==depot && (s[l.prod]||0) >= short);
       o.stockNotes.push(`${prod(l.prod).name}: ${have} di ${depot}, kurang ${short}` + (alt ? `; dipecah ${short} dari ${alt[0]} (+3 hari)` : '; back-order, penjualan hilang dicatat'));
-      if (!alt) S.lostSales.push({id:'LS-'+(S.lostSales.length+1), acc:a.id, prod:l.prod, qty:short, order:o.id, at:iso(TODAY)});
+      if (!alt) S.lostSales.push({id:'LS-'+(S.lostSales.length+1), acc:a.id, prod:l.prod, qty:short, order:o.id, at:iso(TODAY), reason:'Stok SAKA habis', source:'Order', comp:'', value:short*l.net});
     }
   }
   // (4) delivery: minimum drop and promised date
@@ -769,18 +770,21 @@ let VR = null;
 function vrCollect(){
   const g = id => { const el = document.getElementById(id); return el ? el.value : null; };
   if (VR.step===1) VR.stockOuts = g('vr_stock');
-  if (VR.step===3 && VR.gapResult==='Rejected') VR.reject = g('vr_rej');
-  if (VR.step===4){ VR.collected = +g('vr_amt')||0; VR.method = g('vr_m'); }
-  if (VR.step===5){ VR.compNotes = g('vr_comp'); VR.compPrice = g('vr_cp'); }
-  if (VR.step===6) VR.next = g('vr_next');
+  if (VR.step===3){ VR.lsProd = g('ls_p') ?? VR.lsProd; VR.lsQty = g('ls_q') ?? VR.lsQty; VR.lsReason = g('ls_r') ?? VR.lsReason; }
+  if (VR.step===4 && VR.gapResult==='Rejected') VR.reject = g('vr_rej');
+  if (VR.step===5){ VR.collected = +g('vr_amt')||0; VR.method = g('vr_m'); }
+  if (VR.step===6){ VR.compNotes = g('vr_comp'); VR.compPrice = g('vr_cp'); }
+  if (VR.step===7) VR.next = g('vr_next');
 }
 function vrNext(){
   vrCollect();
-  if (VR.step < 6){ VR.step++; renderVisit(); return; }
+  if (VR.step < 7){ VR.step++; renderVisit(); return; }
   const v = S.visits.find(x=>x.id===VR.vid); const a = acc(VR.acc);
   Object.assign(v, {status:'Done', checkIn:new Date(VR.t0).toISOString(), dist:VR.dist, order:VR.orderId, notes:[VR.stockOuts && 'Stok kosong: '+VR.stockOuts, VR.compNotes && 'Pesaing: '+VR.compNotes, VR.next && 'Berikut: '+VR.next].filter(Boolean).join(' · '), seconds:Math.round((Date.now()-VR.t0)/1000)});
   if (VR.gapId){ const gp = S.gaps.find(x=>x.id===VR.gapId); gp.status = VR.gapResult; gp.offeredOn = iso(TODAY); if (VR.gapResult==='Rejected') gp.reason = VR.reject; }
   if (VR.collected>0) addReceipt(a.id, VR.collected, VR.method||'Cash', v.id);
+  VR.lost.forEach(l=>S.lostSales.push(Object.assign({id:'LS-'+(S.lostSales.length+1), acc:a.id, visit:v.id, at:iso(TODAY), by:S.me, source:'Kunjungan'}, l)));
+  if (VR.lost.length) log('LST', `${VR.lost.length} lost sales dicatat di ${a.name}: ${rp(VR.lost.reduce((x,l)=>x+l.value,0))}`);
   clearInterval(VTIMER); save(); closeModal(); render(); toast(`Kunjungan selesai dalam ${v.seconds} detik.`);
   VR = null;
 }
@@ -932,7 +936,7 @@ function vCockpit(){
   const accepted = S.gaps.filter(g=>g.status==='Accepted').length, openGaps = S.gaps.filter(g=>['Open','Offered'].includes(g.status)).length;
   const pipe = S.opps.filter(o=>o.stage!=='Won' && o.stage!=='Lost'), won = S.opps.filter(o=>o.stage==='Won');
   const inactive = S.accounts.filter(a=>a.activity!=='Active');
-  const lostVal = S.lostSales.reduce((x,l)=>x + l.qty*(prod(l.prod).list['PB-B']||0),0);
+  const lostVal = S.lostSales.reduce((x,l)=>x + lsVal(l),0);
   const heldVal = S.orders.filter(o=>o.status==='On hold').reduce((x,o)=>x+orderTotal(o),0);
   const greenShare = bands.Green/bt*100;
   const avg = accretion({sales:1e9, pocket:7.63, cts:0, loss:0, terms:49, stockDays:53});
@@ -959,7 +963,7 @@ function vCockpit(){
       <div>Peluang lini baru</div><div><b>${openGaps}</b> di toko yang ada</div>
       <div>Pipeline proyek</div><div><b>${rpM(pipe.reduce((x,o)=>x+o.value,0))}</b> (${pipe.length})</div>
       <div>Toko untuk win-back</div><div><b>${inactive.length}</b></div>
-      <div>Penjualan hilang (stok)</div><div><b>${rpM(lostVal)}</b> (${S.lostSales.length})</div>
+      <div>Lost sales (stok dan kunjungan)</div><div><b>${rpM(lostVal)}</b> (${S.lostSales.length})</div>
       <div>Penjualan tertahan kredit</div><div><b>${rpM(heldVal)}</b></div></div>
       <h2 class="mtop" style="font-size:13px">Kontrol</h2><div class="kv small"><div>Persetujuan menunggu</div><div><a href="#approvals">${pend}</a></div><div>Sengketa terbuka</div><div>${S.cases.filter(c=>c.type==='Dispute'&&c.status==='Open').length}</div></div></div>
   </div>
@@ -1298,6 +1302,11 @@ function act(name, el){
     case 'doReset': try{ localStorage.removeItem('saka-proto-v2'); }catch(e){} S = ensure((()=>{ const x = seed(); seedOrders(x); return x; })()); save(); closeModal(); go(landing()); render(); break;
     case 'startVisit': startVisit(id); break;
     case 'vrNext': vrNext(); break;
+    case 'lsComp': vrCollect(); VR.lsComp = el.dataset.v; vrRerender(); break;
+    case 'lsDel': VR.lost.splice(+el.dataset.i,1); vrRerender(); break;
+    case 'lsAdd': { vrCollect(); const q = +VR.lsQty; if (!(q>0)){ toast('Isi jumlah yang diminta.'); return; }
+      const a = acc(VR.acc), t = termsFor(a); const value = q*(prod(VR.lsProd).list[t.priceBook]||0);
+      VR.lost.push({prod:VR.lsProd, qty:q, reason:VR.lsReason, comp:VR.lsComp, value}); VR.lsQty=''; vrRerender(); toast(`${prod(VR.lost.slice(-1)[0].prod).name}: ${rpM(value)} dicatat.`); break; }
     case 'gapRes': VR.gapId = el.dataset.g; VR.gapResult = el.dataset.r; vrRerender(); break;
     case 'newOrder': { const o = newOrder(el.dataset.acc, el.dataset.ch); if (el.dataset.pay) o.payment = el.dataset.pay; save(); go('order', o.id); break; }
     case 'addLine': { const o = S.orders.find(x=>x.id===id); const p = $('#addProd').value; if (p){ o.lines.push(mkLine(p, 10, termsFor(acc(o.acc)))); save(); render(); } break; }
@@ -1675,13 +1684,15 @@ function setLine(l, f, v){
 const stepSize = q => q>=100 ? 10 : q>=20 ? 5 : 1;
 
 /* 03 visit: full screen, the order step stays inside the visit */
-const VSTEPS = ['Check-in','Stok','Order','Lini baru','Tagih','Pesaing','Selesai'];
+const LS_REASONS = ['Stok SAKA habis','Pengiriman terlalu lama','Harga lebih mahal','Kredit ditahan','Barang tidak dijual SAKA','Lainnya'];
+const VSTEPS = ['Check-in','Stok','Order','Lost sales','Lini baru','Tagih','Pesaing','Selesai'];
 let VTIMER = null;
 function startVisit(vid){
   const v = S.visits.find(x=>x.id===vid); const a = acc(v.acc);
   const dist = Math.round(Math.random()*180 + 20);
-  VR = {vid, acc:a.id, step:0, t0:Date.now(), dist, stockOuts:'', gapId:null, gapResult:'', reject:'', orderId:null, collected:0, compNotes:'', compPrice:'', next:'', lines:null, pay: a.status==='Hold' ? 'Cash' : 'Credit', addOpen:false};
+  VR = {vid, acc:a.id, step:0, t0:Date.now(), dist, stockOuts:'', gapId:null, gapResult:'', reject:'', orderId:null, collected:0, compNotes:'', compPrice:'', next:'', lines:null, lost:[], lsProd:'', lsQty:'', lsReason:'Stok SAKA habis', lsComp:'Ya', pay: a.status==='Hold' ? 'Cash' : 'Credit', addOpen:false};
   clearInterval(VTIMER); VTIMER = setInterval(()=>{ const el = document.getElementById('vtimer'); if (!el || !VR){ clearInterval(VTIMER); return; } el.textContent = mmss(); }, 1000);
+  VR.lsProd = (Object.keys(S.baskets[a.id]||{})[0]) || S.products[0].id;
   renderVisit();
 }
 const mmss = () => { const s = Math.round((Date.now()-VR.t0)/1000); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
@@ -1717,18 +1728,32 @@ function renderVisit(){
         foot = `<div class="sum"><span class="small muted">${lines.length} lini${nNeed?` · ${nNeed} perlu persetujuan`:''}</span><span class="tot">${rp(total)}</span></div>
         <div class="row" style="flex-wrap:nowrap"><button class="btn" style="height:48px" data-act="vrNoOrder">Tidak order</button><button class="btn pri big" style="flex:1" data-act="vrSubmit" ${lines.length?'':'disabled'}>Ajukan order &amp; lanjut ${ic('arrow')}</button></div>`; }
       break;
-    case 3: body = `<h2>Tawarkan satu lini baru</h2>` + (gap ? `<div class="card" style="display:flex;flex-direction:column;gap:10px">
+    case 3: { const pb = t.priceBook; const auto = VR.orderId ? S.lostSales.filter(l=>l.order===VR.orderId) : [];
+      const inB = p => (S.baskets[a.id]||{})[p.id]!=null ? 1 : 0; const pick = S.products.slice().sort((x,y)=>inB(y)-inB(x));
+      const val = p => (prod(p).list[pb]||0);
+      body = `<h2>Lost sales</h2><p class="small muted" style="margin:0">Catat setiap permintaan toko yang tidak bisa kita penuhi hari ini. Ini sumber pertumbuhan termurah: barangnya sudah dicari pembeli.</p>
+      ${auto.length?`<div class="card" style="display:flex;flex-direction:column;gap:6px"><b class="small">Tercatat otomatis dari order ${VR.orderId}</b>${auto.map(l=>`<div class="row small" style="justify-content:space-between"><span>${esc(prod(l.prod).name)} · ${nf(l.qty)} ${prod(l.prod).unit}</span><span class="muted">stok depo kurang</span></div>`).join('')}</div>`:''}
+      ${VR.lost.length?`<div class="card" style="display:flex;flex-direction:column;gap:8px">${VR.lost.map((l,i)=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><div style="min-width:0"><b class="small">${esc(prod(l.prod).name)}</b><div class="small muted">${nf(l.qty)} ${prod(l.prod).unit} · ${esc(l.reason)}${l.comp==='Ya'?' · beli di pesaing':''}</div></div><div class="row" style="gap:6px;flex-wrap:nowrap"><b class="small num">${rpM(l.value)}</b><button class="rbtn" data-act="lsDel" data-i="${i}" aria-label="Hapus">${ic('x',14)}</button></div></div>`).join('')}
+        <div class="row small" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><span class="muted">Total hilang di kunjungan ini</span><b class="num">${rp(VR.lost.reduce((x,l)=>x+l.value,0))}</b></div></div>`:''}
+      <div class="card" style="display:flex;flex-direction:column;gap:10px"><b class="small">Tambah permintaan yang tidak terpenuhi</b>
+        <div class="f" style="margin:0"><label for="ls_p">Barang yang diminta</label><select id="ls_p">${pick.map(p=>`<option value="${p.id}" ${VR.lsProd===p.id?'selected':''}>${esc(p.name)}${(S.baskets[a.id]||{})[p.id]!=null?' · biasa dibeli':''}</option>`).join('')}</select></div>
+        <div class="f" style="margin:0"><label for="ls_q">Jumlah diminta</label><input id="ls_q" type="number" inputmode="numeric" min="1" value="${esc(VR.lsQty)}" placeholder="mis. 50"></div>
+        <div class="f" style="margin:0"><label for="ls_r">Kenapa tidak terpenuhi</label><select id="ls_r">${LS_REASONS.map(r=>`<option ${VR.lsReason===r?'selected':''}>${r}</option>`).join('')}</select></div>
+        <div><div class="small muted" style="margin-bottom:6px">Toko membeli dari pesaing?</div><div class="segs"><button class="seg ${VR.lsComp==='Ya'?'on':''}" data-act="lsComp" data-v="Ya">Ya</button><button class="seg ${VR.lsComp==='Tidak'?'on':''}" data-act="lsComp" data-v="Tidak">Tidak, menunggu kita</button></div></div>
+        <button class="btn" data-act="lsAdd">${ic('plus')}Catat lost sales</button></div>`;
+      foot = next(VR.lost.length?'Lanjut':'Tidak ada, lanjut'); break; }
+    case 4: body = `<h2>Tawarkan satu lini baru</h2>` + (gap ? `<div class="card" style="display:flex;flex-direction:column;gap:10px">
         <div class="row" style="justify-content:space-between"><b style="font-size:16px">${esc(prod(gap.prod).name)}</b><span class="pill p-green">Margin ${gap.band==='High'?'tinggi':'sedang'}</span></div>
         <div class="small muted">Belum dibeli toko ini · potensi ± ${rpM((prod(gap.prod).list['PB-B']||0)*25)}/bulan dengan kunjungan dan truk yang sama</div>
         <div class="segs"><button class="seg ${VR.gapResult==='Accepted'?'on':''}" data-act="gapRes" data-r="Accepted" data-g="${gap.id}">${ic('ok',16)}Diterima</button><button class="seg ${VR.gapResult==='Rejected'?'on':''}" data-act="gapRes" data-r="Rejected" data-g="${gap.id}">${ic('x',16)}Ditolak</button></div>
         ${VR.gapResult==='Rejected'?`<div class="f" style="margin:0"><label for="vr_rej">Alasan</label><select id="vr_rej"><option>Harga</option><option>Tidak ada tempat</option><option>Sudah beli dari pesaing</option><option>Tidak ada permintaan</option></select></div>`:''}
         ${VR.gapResult==='Accepted'?`<div class="good">Bagus. Tambahkan ke order berikutnya, atau buat order dari kartu toko.</div>`:''}</div>` : '<p class="muted">Tidak ada lini baru untuk ditawarkan di toko ini.</p>'); foot = next(); break;
-    case 4: body = `<h2>Penagihan</h2><div class="card"><div class="small muted">Jatuh tempo lewat</div><div style="font-size:24px;font-weight:700" class="num">${rp(a.overdue)}</div><div class="small muted">${a.oldestDays?`tertua ${a.oldestDays} hari`:'tidak ada tunggakan'}</div></div>
+    case 5: body = `<h2>Penagihan</h2><div class="card"><div class="small muted">Jatuh tempo lewat</div><div style="font-size:24px;font-weight:700" class="num">${rp(a.overdue)}</div><div class="small muted">${a.oldestDays?`tertua ${a.oldestDays} hari`:'tidak ada tunggakan'}</div></div>
       <div class="f"><label for="vr_amt">Jumlah diterima</label><input id="vr_amt" type="number" inputmode="numeric" value="${VR.collected||''}" placeholder="0"></div>
       <div class="f"><label for="vr_m">Metode</label><select id="vr_m"><option value="Cash">Tunai</option><option>Transfer</option><option>Giro</option><option>QRIS</option></select></div>`; foot = next(); break;
-    case 5: body = `<h2>Harga pesaing</h2><div class="f"><label for="vr_comp">Catatan pesaing</label><input id="vr_comp" value="${esc(VR.compNotes)}" placeholder="mis. Toko sebelah jual semen Rp 61.000"></div><div class="f"><label for="vr_cp">Harga pesaing (Rp)</label><input id="vr_cp" type="number" inputmode="numeric" value="${esc(VR.compPrice)}"></div>`; foot = next(); break;
-    case 6: body = `<h2>Selesai</h2><div class="f"><label for="vr_next">Tindakan untuk kunjungan berikut</label><input id="vr_next" value="${esc(VR.next)}" placeholder="mis. Bawa sampel cat eksterior"></div>
-      <div class="card small" style="display:flex;flex-direction:column;gap:4px"><div>Order: <b>${VR.orderId||'tidak ada'}</b></div><div>Lini baru: <b>${VR.gapResult?tr(VR.gapResult):'belum ditawarkan'}</b></div><div>Waktu kunjungan: <b>${mmss()}</b> (target di bawah 2 menit)</div></div>`; foot = next('Selesai kunjungan'); break;
+    case 6: body = `<h2>Harga pesaing</h2><div class="f"><label for="vr_comp">Catatan pesaing</label><input id="vr_comp" value="${esc(VR.compNotes)}" placeholder="mis. Toko sebelah jual semen Rp 61.000"></div><div class="f"><label for="vr_cp">Harga pesaing (Rp)</label><input id="vr_cp" type="number" inputmode="numeric" value="${esc(VR.compPrice)}"></div>`; foot = next(); break;
+    case 7: body = `<h2>Selesai</h2><div class="f"><label for="vr_next">Tindakan untuk kunjungan berikut</label><input id="vr_next" value="${esc(VR.next)}" placeholder="mis. Bawa sampel cat eksterior"></div>
+      <div class="card small" style="display:flex;flex-direction:column;gap:4px"><div>Order: <b>${VR.orderId||'tidak ada'}</b></div><div>Lost sales: <b>${VR.lost.length?`${VR.lost.length} barang · ${rp(VR.lost.reduce((x,l)=>x+l.value,0))}`:'tidak ada'}</b></div><div>Lini baru: <b>${VR.gapResult?tr(VR.gapResult):'belum ditawarkan'}</b></div><div>Waktu kunjungan: <b>${mmss()}</b> (target di bawah 2 menit)</div></div>`; foot = next('Selesai kunjungan'); break;
   }
   $('#modal').innerHTML = `<div class="vscreen" role="dialog" aria-label="Kunjungan ${esc(a.name)}"><div class="in">
     <header class="vhead"><div class="r"><button class="rbtn" data-act="vrClose" aria-label="Tutup kunjungan">${ic('chevL')}</button>
@@ -1897,7 +1922,16 @@ function vScorecardField(kpis, overdueGate){
 
 /* ================= BUILD-ALL: processes added 12 Dec 2026 ================= */
 /* data added to older saved states too (migration), so nobody has to reset */
-function ensure(s){
+function ensure(s){ ensure3(s); ensure4(s); return s; }
+function ensure4(s){
+  if (s.v4) return; s.v4 = 1; s.lostSales = s.lostSales || [];
+  const L = (acc, prod, qty, reason, comp, d, src) => ({acc, prod, qty, reason, comp, at:iso(addDays(-d)), source:src||'Kunjungan', by:'SP'});
+  [L('AC1','P3',40,'Stok SAKA habis','Ya',2), L('AC2','P1',120,'Stok SAKA habis','Ya',3), L('AC5','P1',200,'Pengiriman terlalu lama','Ya',4), L('AC3','P4',24,'Barang tidak dijual SAKA','Ya',5),
+   L('AC9','P6',60,'Stok SAKA habis','Tidak',6), L('AC4','P9',80,'Kredit ditahan','Ya',7), L('AC10','P8',30,'Harga lebih mahal','Ya',8), L('AC1','P5',50,'Stok SAKA habis','Tidak',9),
+   L('AC6','P1',400,'Stok SAKA habis','Ya',11), L('AC2','P3',25,'Pengiriman terlalu lama','Tidak',12)]
+   .forEach(l=>{ const a = s.accounts.find(x=>x.id===l.acc), t = a ? termsFor(a, s) : null, p = s.products.find(x=>x.id===l.prod); if (!a || !p) return; l.value = l.qty*(p.list[t.priceBook]||p.list['PB-B']); l.id = 'LS-'+(s.lostSales.length+1); s.lostSales.push(l); });
+}
+function ensure3(s){
   if (s.v3) return s;
   s.v3 = 1;
   const base = {erp:'', overdue:0, oldestDays:0, exposure:0, status:'Open', score:70, step:'Standard', activity:'Active', lines3m:0, optIn:true, owner:'SP', routeId:'R-DPS1'};
@@ -2105,11 +2139,16 @@ function vStok(){
     return {p, pol, daily, onHand, onOrder, rop, sugg, cover, st};
   });
   const myPOs = S.pos.filter(x=>x.depot===d);
+  const lsHere = S.lostSales.filter(l=>{ const a = acc(l.acc); return a && (playbookFor(a)||{}).depot===d; }).slice().sort((x,y)=>(y.at||'').localeCompare(x.at||''));
+  const lsBy = {}; lsHere.forEach(l=>{ const r = l.reason||'Stok SAKA habis'; lsBy[r] = (lsBy[r]||0) + lsVal(l); });
   return header('Isi ulang stok', 'Simulasi ERP: titik pesan ulang per depo dari permintaan, lead time prinsipal dan service level SKU. Hanya unit, tanpa harga beli (A2)') +
   tabsBar(d, depots.map(x=>[x,x]), 'stok') + `
-  <div class="grid g4">${tile('Perlu dipesan', rows.filter(r=>r.st[0]==='Pesan sekarang').length, 'di bawah titik pesan ulang')}${tile('Lambat laku', rows.filter(r=>r.st[0]==='Lambat laku').length, 'cakupan > 120 hari')}${tile('PO berjalan', myPOs.filter(x=>x.status!=='Diterima').length)}${tile('Penjualan hilang', S.lostSales.length, 'baris back-order')}</div>
+  <div class="grid g4">${tile('Perlu dipesan', rows.filter(r=>r.st[0]==='Pesan sekarang').length, 'di bawah titik pesan ulang')}${tile('Lambat laku', rows.filter(r=>r.st[0]==='Lambat laku').length, 'cakupan > 120 hari')}${tile('PO berjalan', myPOs.filter(x=>x.status!=='Diterima').length)}${tile('Lost sales', rpM(lsHere.reduce((x,l)=>x+lsVal(l),0)), `${lsHere.length} catatan di ${esc(d)}`)}</div>
   <div class="card mtop tablewrap"><h2>Posisi stok ${esc(d)}</h2><table class="wide stack"><tr><th>Produk</th><th class="n">Stok</th><th class="n">Dalam PO</th><th class="n">Pakai / hari</th><th class="n">Cakupan (hari)</th><th class="n">Lead time</th><th class="n">Titik pesan</th><th class="n">Usulan</th><th>Status</th><th></th></tr>
   ${rows.map(r=>`<tr><td><b>${esc(r.p.name)}</b><div class="small muted">${r.p.category} · ${esc(r.pol.principal||'')}</div></td><td class="n">${nf(r.onHand)}</td><td class="n">${r.onOrder?nf(r.onOrder):'–'}</td><td class="n">${r.daily.toFixed(1)}</td><td class="n">${r.cover==null?'–':nf(r.cover)}</td><td class="n">${r.pol.lead} hr</td><td class="n">${nf(r.rop)}</td><td class="n">${r.sugg?'<b>'+nf(r.sugg)+'</b>':'–'}</td><td>${pill(r.st[0],r.st[1])}</td><td>${r.sugg&&r.st[0]==='Pesan sekarang'?`<button class="btn sm pri" data-act="poNew" data-id="${r.p.id}" data-d="${esc(d)}" data-q="${r.sugg}">Buat usulan PO</button>`:''}</td></tr>`).join('')}</table></div>
+  <div class="card mtop tablewrap"><h2>Lost sales dari lapangan</h2><p class="small muted" style="margin:0 0 10px">Permintaan toko yang tidak terpenuhi, dicatat tenaga penjual saat kunjungan dan otomatis dari back-order. Dipakai untuk titik pesan ulang dan S&amp;OP.</p>
+  ${lsHere.length?`<div class="row" style="gap:6px;margin-bottom:10px">${Object.entries(lsBy).sort((x,y)=>y[1]-x[1]).map(([r,v])=>`<span class="pill ${r==='Stok SAKA habis'?'p-red':'p-grey'}">${esc(r)} · ${rpM(v)}</span>`).join('')}</div>
+  <table class="stack"><tr><th>Tanggal</th><th>Toko</th><th>Barang</th><th class="n">Jumlah</th><th class="n">Nilai</th><th>Alasan</th><th>Pesaing</th><th>Sumber</th></tr>${lsHere.slice(0,12).map(l=>`<tr><td>${fmtDate(l.at)}</td><td>${esc(acc(l.acc).name)}</td><td>${esc(prod(l.prod).name)}</td><td class="n">${nf(l.qty)} ${prod(l.prod).unit}</td><td class="n">${rpM(lsVal(l))}</td><td>${esc(l.reason||'Stok SAKA habis')}</td><td>${l.comp==='Ya'?pill('Beli di pesaing','amber'):l.comp==='Tidak'?'Menunggu':'–'}</td><td>${esc(l.source||'Order')}${l.order?` · <a href="#order/${l.order}">${l.order}</a>`:''}</td></tr>`).join('')}</table>`:'<p class="muted">Belum ada lost sales di depo ini.</p>'}</div>
   <div class="card mtop tablewrap"><h2>Usulan dan PO</h2>${myPOs.length?`<table><tr><th>No</th><th>Produk</th><th class="n">Jumlah</th><th>Status</th><th>No ERP</th><th></th></tr>${myPOs.map(x=>`<tr><td>${x.id}</td><td>${esc(prod(x.prod).name)}</td><td class="n">${nf(x.qty)}</td><td>${pill(x.status, x.status==='Diterima'?'green':x.status==='Usulan'?'grey':'blue')}</td><td>${x.erpNo||'–'}</td><td>${x.status==='Usulan'?`<button class="btn sm pri" data-act="poSend" data-id="${x.id}">Kirim ke ERP</button>`:x.status==='Dikirim ke ERP'?`<button class="btn sm" data-act="poReceive" data-id="${x.id}">Terima barang</button>`:''}</td></tr>`).join('')}</table>`:'<p class="muted">Belum ada usulan untuk depo ini.</p>'}</div>`;
 }
 
